@@ -19,7 +19,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             TheTomeTheme {
                 val navController = rememberNavController()
-                AppNavHost(navController = navController)
+                AppNavHost(
+                    navController = navController,
+                    onExitApp = {
+                        finishAffinity()
+                    }
+                )
             }
         }
 

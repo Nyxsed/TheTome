@@ -109,17 +109,17 @@ fun TopButtonsRow(
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
-        SmallRoundIconButton(
-            onClick = onMemoClicked,
-            icon = {
-                Icon(
-                    contentDescription = "memo",
-                    imageVector = Icons.Default.Edit,
-                    tint = Color.White
-                )
-            }
-        )
+//        Spacer(modifier = Modifier.width(8.dp))
+//        SmallRoundIconButton(
+//            onClick = onMemoClicked,
+//            icon = {
+//                Icon(
+//                    contentDescription = "memo",
+//                    imageVector = Icons.Default.Edit,
+//                    tint = Color.White
+//                )
+//            }
+//        ) // not used often
 
         Spacer(modifier = Modifier.width(8.dp))
         SmallRoundIconButton(
@@ -145,17 +145,17 @@ fun TopButtonsRow(
             }
         )
 
-        Spacer(modifier = Modifier.width(8.dp))
-        SmallRoundIconButton(
-            onClick = onShareClicked,
-            icon = {
-                Icon(
-                    contentDescription = "share",
-                    imageVector = Icons.Default.Share,
-                    tint = Color.White
-                )
-            }
-        )
+//        Spacer(modifier = Modifier.width(8.dp))
+//        SmallRoundIconButton(
+//            onClick = onShareClicked,
+//            icon = {
+//                Icon(
+//                    contentDescription = "share",
+//                    imageVector = Icons.Default.Share,
+//                    tint = Color.White
+//                )
+//            }
+//        ) // not used often
 
         if (isDialogVisible) {
             RolePickerDialog(
