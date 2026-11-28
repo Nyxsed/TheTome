@@ -19,3 +19,16 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ---- TheTome ----
+# Saved game (DataStore JSON) and navigation args are serialized with kotlinx.serialization.
+# The library ships consumer rules for generated serializers; these keep the app's models and
+# their enum/serial names exactly as in the unminified build so old saved games still decode.
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class ru.nyxsed.thetome.core.domain.models.** { *; }
+-keepclassmembers class ru.nyxsed.thetome.core.domain.models.** {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclassmembers enum ru.nyxsed.thetome.core.domain.models.** { *; }
+-dontwarn kotlinx.serialization.**
