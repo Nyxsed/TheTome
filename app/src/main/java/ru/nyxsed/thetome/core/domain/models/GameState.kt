@@ -23,6 +23,7 @@ data class GameState(
     val notes: String = "",
     val freePosition: Boolean = false,
     val allowMultipleRoles: Boolean = false,
+    val pickRoleEnabled: Boolean = false,
 ) {
     private val allScenarioRoles = scenery?.roles?.filter { role ->
         role.type !in listOf(RoleType.DEMON, RoleType.MINION)

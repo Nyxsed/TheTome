@@ -42,6 +42,7 @@
     <string name="text_return_ghost_vote">Return Ghost Vote</string>
     <string name="text_jinxes">Jinxes</string>
     <string name="text_allow_multiple_roles">Allow multiple roles</string>
+    <string name="text_pick_role_screen">Role selection screen</string>
     <string name="text_choose_role">Choose your role</string>
     <string name="text_enter_name">Enter your name</string>
 

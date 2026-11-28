@@ -43,7 +43,8 @@ class SettingsViewModel @Inject constructor(
                             players = loadedState.players,
                             roleDistribution = roleDistributionUseCase(playerCount),
                             chosenRoles = loadedState.chosenRoles!!,
-                            allowMultipleRoles = loadedState.allowMultipleRoles
+                            allowMultipleRoles = loadedState.allowMultipleRoles,
+                            pickRoleEnabled = loadedState.pickRoleEnabled
                         )
                     }
                 }
@@ -64,7 +65,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun saveGameState() {
+    fun saveGameState(onSaved: () -> Unit) {
         val roles = _state.value.chosenRoles
         val oldPlayers = _state.value.players
 
@@ -81,10 +82,13 @@ class SettingsViewModel @Inject constructor(
             chosenRoles = roles,
             players = players,
             roleDistribution = _state.value.roleDistribution,
-            allowMultipleRoles = _state.value.allowMultipleRoles
+            allowMultipleRoles = _state.value.allowMultipleRoles,
+            pickRoleEnabled = _state.value.pickRoleEnabled
         )
         viewModelScope.launch {
             saveGameStateUseCase(gameState)
+            // navigate only after the new game is stored, so next screens never read the old one
+            onSaved()
         }
     }
 
@@ -150,6 +154,10 @@ class SettingsViewModel @Inject constructor(
         }
 
         _state.update { it.copy(chosenRoles = newRoles) }
+    }
+
+    fun setPickRoleEnabled(enabled: Boolean) {
+        _state.update { it.copy(pickRoleEnabled = enabled) }
     }
 
     fun setAllowMultipleRoles(allow: Boolean) {

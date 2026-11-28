@@ -162,7 +162,7 @@ fun TopButtonsRow(
                 availableRoles = sceneryRoles,
                 onSelectRole = {
                     dialogItem?.onClick(it)
-                    isDialogVisible = true
+                    isDialogVisible = false
                     dialogItem = null
                 },
                 onDismiss = {

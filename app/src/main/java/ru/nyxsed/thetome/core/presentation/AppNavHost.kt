@@ -31,23 +31,24 @@ fun AppNavHost(
         }
         composable("settings") {
             SettingsScreen(
-//                onStartGameClicked = { navController.navigate("pick_role") } // not used often
-                onStartGameClicked = { navController.navigate("game") }
+                onStartGameClicked = { pickRoleEnabled ->
+                    navController.navigate(if (pickRoleEnabled) "pick_role" else "game")
+                }
             )
         }
-//        composable("pick_role") {
-//            PickRoleScreen(
-//                onNewGameClicked = { navController.navigate("game") },
-//                onRoleClicked = { stringResourceId, roles ->
-//                    val cleanRoles = roles?.filterNotNull()
-//                    val rolesJson = Json.encodeToString(cleanRoles)
-//                    navController.navigate("card/$stringResourceId/$rolesJson/true")
-//                },
-//                onDoublePressBack = {
-//                    navController.popBackStack()
-//                }
-//            )
-//        } // not used often
+        composable("pick_role") {
+            PickRoleScreen(
+                onNewGameClicked = { navController.navigate("game") },
+                onRoleClicked = { stringResourceId, roles ->
+                    val cleanRoles = roles?.filterNotNull()
+                    val rolesJson = Json.encodeToString(cleanRoles)
+                    navController.navigate("card/$stringResourceId/$rolesJson/true")
+                },
+                onDoublePressBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
         composable("game") {
             GameScreen(
                 onEditGameClicked = { navController.navigate("settings") },
