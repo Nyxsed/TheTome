@@ -12,4 +12,5 @@ data class SettingsState(
     val roleDistribution: Map<RoleType, Int> = emptyMap(),
     val chosenRoles: List<Role> = emptyList(),
     val allowMultipleRoles: Boolean = false,
+    val pickRoleEnabled: Boolean = false,
 )

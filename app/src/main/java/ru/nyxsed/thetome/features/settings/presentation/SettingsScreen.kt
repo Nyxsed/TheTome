@@ -30,7 +30,7 @@ import ru.nyxsed.thetome.ui.theme.DarkPurple
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
-    onStartGameClicked: () -> Unit,
+    onStartGameClicked: (pickRoleEnabled: Boolean) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -41,11 +41,12 @@ fun SettingsScreen(
         onSceneryChanged = { viewModel.changeScenery(it) },
         onRoleSelected = { viewModel.toggleRoleSelection(it) },
         onStartGameClicked = {
-            viewModel.saveGameState()
-            onStartGameClicked()
+            val pickRoleEnabled = state.pickRoleEnabled
+            viewModel.saveGameState { onStartGameClicked(pickRoleEnabled) }
         },
         onRandomClicked = { viewModel.randomRoleSelection() },
-        onAllowMultipleChanged = { viewModel.setAllowMultipleRoles(it) }
+        onAllowMultipleChanged = { viewModel.setAllowMultipleRoles(it) },
+        onPickRoleEnabledChanged = { viewModel.setPickRoleEnabled(it) }
     )
 }
 
@@ -59,6 +60,7 @@ fun SettingsContent(
     onStartGameClicked: () -> Unit,
     onRandomClicked: () -> Unit,
     onAllowMultipleChanged: (Boolean) -> Unit,
+    onPickRoleEnabledChanged: (Boolean) -> Unit,
 ) {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
@@ -150,6 +152,14 @@ fun SettingsContent(
                         isLandscape = isLandscape
                     )
 
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    PickRoleSwitch(
+                        pickRoleEnabled = state.pickRoleEnabled,
+                        onPickRoleEnabledChanged = onPickRoleEnabledChanged,
+                        isLandscape = isLandscape
+                    )
+
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Column(
@@ -234,6 +244,12 @@ fun SettingsContent(
                 MultipleRolesSwitch(
                     allowMultipleRoles = state.allowMultipleRoles,
                     onAllowMultipleChanged = onAllowMultipleChanged,
+                    isLandscape = isLandscape
+                )
+
+                PickRoleSwitch(
+                    pickRoleEnabled = state.pickRoleEnabled,
+                    onPickRoleEnabledChanged = onPickRoleEnabledChanged,
                     isLandscape = isLandscape
                 )
 
@@ -325,6 +341,38 @@ fun MultipleRolesSwitch(
         Switch(
             checked = allowMultipleRoles,
             onCheckedChange = onAllowMultipleChanged,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = DarkPurple,
+                checkedTrackColor = DarkPurple.copy(alpha = 0.5f),
+                uncheckedThumbColor = Color.Gray,
+                uncheckedTrackColor = Color.Gray.copy(alpha = 0.5f)
+            )
+        )
+    }
+}
+
+@Composable
+fun PickRoleSwitch(
+    pickRoleEnabled: Boolean,
+    onPickRoleEnabledChanged: (Boolean) -> Unit,
+    isLandscape: Boolean
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = if (isLandscape) 0.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(R.string.text_pick_role_screen),
+            fontSize = if (isLandscape) 18.sp else 16.sp,
+            color = Color.Black,
+            modifier = Modifier.padding(end = 12.dp)
+        )
+        Switch(
+            checked = pickRoleEnabled,
+            onCheckedChange = onPickRoleEnabledChanged,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = DarkPurple,
                 checkedTrackColor = DarkPurple.copy(alpha = 0.5f),

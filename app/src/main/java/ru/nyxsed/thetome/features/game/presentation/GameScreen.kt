@@ -292,7 +292,7 @@ private fun rememberMenuItems(
                 onCard(R.string.menu_char_selected_you, listOf(role))
             },
             CardsMenuItem(R.string.menu_show_role, showPickerDialog = true) { role ->
-                onCard(role?.ability!!, listOf(role))
+                role?.let { onCard(it.ability, listOf(it)) }
             },
         )
     }
