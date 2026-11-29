@@ -23,7 +23,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -33,6 +34,10 @@ android {
     }
     kotlinOptions {
         jvmTarget = "11"
+    }
+    androidResources {
+        // Only the app's own languages; library translations (Compose, Material, ...) are dropped.
+        localeFilters += listOf("en", "ru")
     }
     buildFeatures {
         compose = true
@@ -76,8 +81,7 @@ dependencies {
     // Serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
-    // QR codes
+    // QR codes (zxing core only: QRCodeWriter is used directly in GenerateQrUseCase)
     implementation("com.google.zxing:core:3.5.2")
-    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
 }
