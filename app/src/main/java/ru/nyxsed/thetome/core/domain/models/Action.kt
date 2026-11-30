@@ -7,6 +7,7 @@ import ru.nyxsed.thetome.R
 @Serializable
 data class Action(
     val role: Role?,
+    @Serializable(with = ResourceIdSerializer::class)
     @StringRes val res: Int
 ) {
     companion object {

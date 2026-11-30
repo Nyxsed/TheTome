@@ -1,9 +1,11 @@
 package ru.nyxsed.thetome.core.data.repository
 
 import android.content.Context
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.repository.GameStateRepository
@@ -29,9 +31,16 @@ class GameStateRepositoryImpl @Inject constructor(
     override suspend fun loadGameState(): Flow<GameState?> {
         return context.gameStateDataStore.data
             .map { prefs ->
-                prefs[KEY_GAME_STATE]?.let {
-                    json.decodeFromString(GameState.serializer(), it)
-                }
+                prefs[KEY_GAME_STATE]?.let { decodeGameState(it) }
             }
     }
+
+    // A save that can't be read (e.g. the old format with numeric resource ids) counts as no save.
+    private fun decodeGameState(jsonString: String): GameState? =
+        try {
+            json.decodeFromString(GameState.serializer(), jsonString)
+        } catch (e: SerializationException) {
+            Log.w("GameStateRepository", "Ignoring unreadable saved game", e)
+            null
+        }
 }
