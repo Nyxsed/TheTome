@@ -13,4 +13,9 @@ data class SettingsState(
     val chosenRoles: List<Role> = emptyList(),
     val allowMultipleRoles: Boolean = false,
     val pickRoleEnabled: Boolean = false,
+    val isOnline: Boolean = false,
+    /** Whether the stored game was an online one: only then its seats are carried over. */
+    val wasOnline: Boolean = false,
+    /** As typed by the host, see ServerAddress. */
+    val serverUrl: String = "",
 )

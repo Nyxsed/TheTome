@@ -818,4 +818,45 @@
     <string name="jinx_taovu_organ_grinder">Если Таову собираются казнить, а у живого Шарманщика есть способность (чтобы продлить жизнь Таову), Рассказчик объявляет, что никого не казнили.</string>
     <string name="jinx_taovu_hatter">Если игрок с ролью Таову меняет свою роль, Приспешник, потерявший способность из-за способности Таову, немедленно умирает.</string>
     <string name="jinx_taovu_pit_hag">Если Таову меняет свою роль, Приспешник, потерявший способность из-за способности Таову, немедленно умирает.</string>
+
+    <!-- Online mode -->
+    <string name="text_mode_offline">Оффлайн</string>
+    <string name="text_mode_online">Онлайн</string>
+    <string name="text_server_address">Адрес сервера</string>
+    <string name="text_server_address_invalid">Введите адрес вида https://example.com</string>
+    <string name="text_to_lobby">В лобби</string>
+    <string name="text_lobby_title">Комната</string>
+    <string name="text_lobby_creating">Создаём комнату…</string>
+    <string name="text_lobby_create_failed">Не удалось создать комнату</string>
+    <string name="text_lobby_to_game">К игре</string>
+    <string name="text_lobby_retry">Повторить</string>
+    <string name="text_lobby_close">Закрыть комнату</string>
+    <string name="text_lobby_close_question">Закрыть комнату?</string>
+    <string name="text_lobby_close_attention">Игроки будут отключены. Игра на этом устройстве сохранится.</string>
+    <string name="text_lobby_seats">Мест: %1$d, подключились: %2$d</string>
+    <string name="text_lobby_free_seat">Свободное место</string>
+    <string name="text_lobby_no_phone">без телефона</string>
+    <string name="text_lobby_player_online">в сети</string>
+    <string name="text_lobby_player_offline">не в сети</string>
+    <string name="text_lobby_unseated">Им не хватило места. Добавьте мест в настройках игры или удалите их:</string>
+    <string name="text_lobby_add_manual">Игрок без телефона</string>
+    <string name="text_lobby_remove_question">Удалить игрока %1$s?</string>
+    <string name="text_lobby_move_up">Переместить выше</string>
+    <string name="text_lobby_move_down">Переместить ниже</string>
+    <string name="text_lobby_add">Добавить игрока</string>
+    <string name="text_lobby_remove">Удалить игрока</string>
+    <string name="text_lobby_qr">QR-код для входа в комнату</string>
+    <string name="text_lobby_connecting">Подключаемся…</string>
+    <string name="text_lobby_connected">Подключено</string>
+    <string name="text_lobby_offline">Нет связи с сервером, переподключаемся. Игра работает и без неё.</string>
+    <string name="text_lobby_gone_title">На сервере больше нет этой комнаты</string>
+    <string name="text_lobby_gone_text">Её закрыли, она устарела или сервер перезапустили. Создайте новую: игрокам нужно будет отсканировать новый код.</string>
+    <string name="text_lobby_new_room">Создать новую комнату</string>
+    <string name="text_lobby_replaced_title">Комната открыта на другом устройстве</string>
+    <string name="text_lobby_reconnect">Вернуться сюда</string>
+    <string name="text_lobby_outdated_title">Версии приложения и сервера не совпадают</string>
+    <string name="text_error_network">Нет связи с сервером</string>
+    <string name="text_error_rate_limited">Слишком много запросов, подождите минуту</string>
+    <string name="text_error_outdated">Обновите приложение или сервер</string>
+    <string name="text_error_server">Сервер ответил ошибкой</string>
 </resources>

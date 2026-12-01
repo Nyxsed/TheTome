@@ -9,6 +9,9 @@ import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.Scenery
+import ru.nyxsed.thetome.core.domain.online.SeatSync
+import ru.nyxsed.thetome.core.domain.online.ServerAddress
+import ru.nyxsed.thetome.core.domain.repository.OnlineSettingsRepository
 import ru.nyxsed.thetome.core.domain.usecase.GetListSceneryUseCase
 import ru.nyxsed.thetome.core.domain.usecase.LoadGameStateUseCase
 import ru.nyxsed.thetome.core.domain.usecase.RoleDistributionUseCase
@@ -21,6 +24,7 @@ class SettingsViewModel @Inject constructor(
     private val saveGameStateUseCase: SaveGameStateUseCase,
     private val loadGameStateUseCase: LoadGameStateUseCase,
     private val getListSceneryUseCase: GetListSceneryUseCase,
+    private val onlineSettings: OnlineSettingsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -28,6 +32,10 @@ class SettingsViewModel @Inject constructor(
     val listScenery = getListSceneryUseCase()
 
     init {
+        viewModelScope.launch {
+            val serverUrl = onlineSettings.serverUrl.first()
+            _state.update { it.copy(serverUrl = serverUrl) }
+        }
         viewModelScope.launch {
             loadGameStateUseCase()
                 .onStart {
@@ -44,7 +52,9 @@ class SettingsViewModel @Inject constructor(
                             roleDistribution = roleDistributionUseCase(playerCount),
                             chosenRoles = loadedState.chosenRoles!!,
                             allowMultipleRoles = loadedState.allowMultipleRoles,
-                            pickRoleEnabled = loadedState.pickRoleEnabled
+                            pickRoleEnabled = loadedState.pickRoleEnabled,
+                            isOnline = loadedState.isOnline,
+                            wasOnline = loadedState.isOnline
                         )
                     }
                 }
@@ -69,13 +79,20 @@ class SettingsViewModel @Inject constructor(
         val roles = _state.value.chosenRoles
         val oldPlayers = _state.value.players
 
-        val players = List(roles.size) { index ->
-            val oldName = oldPlayers?.getOrNull(index)?.name
-            Player(
-                id = index,
-                name = oldName,
-                role = null
-            )
+        val isOnline = _state.value.isOnline
+        val serverUrl = ServerAddress.normalize(_state.value.serverUrl)
+
+        val players = if (isOnline) {
+            SeatSync.seatsForNewGame(oldPlayers.orEmpty(), _state.value.wasOnline, roles.size)
+        } else {
+            List(roles.size) { index ->
+                val oldName = oldPlayers?.getOrNull(index)?.name
+                Player(
+                    id = index,
+                    name = oldName,
+                    role = null
+                )
+            }
         }
         val gameState = GameState(
             scenery = _state.value.selectedScenery,
@@ -83,9 +100,11 @@ class SettingsViewModel @Inject constructor(
             players = players,
             roleDistribution = _state.value.roleDistribution,
             allowMultipleRoles = _state.value.allowMultipleRoles,
-            pickRoleEnabled = _state.value.pickRoleEnabled
+            pickRoleEnabled = _state.value.pickRoleEnabled,
+            isOnline = isOnline
         )
         viewModelScope.launch {
+            if (isOnline && serverUrl != null) onlineSettings.saveServerUrl(serverUrl)
             saveGameStateUseCase(gameState)
             // navigate only after the new game is stored, so next screens never read the old one
             onSaved()
@@ -154,6 +173,14 @@ class SettingsViewModel @Inject constructor(
         }
 
         _state.update { it.copy(chosenRoles = newRoles) }
+    }
+
+    fun setOnlineMode(isOnline: Boolean) {
+        _state.update { it.copy(isOnline = isOnline) }
+    }
+
+    fun changeServerUrl(serverUrl: String) {
+        _state.update { it.copy(serverUrl = serverUrl) }
     }
 
     fun setPickRoleEnabled(enabled: Boolean) {

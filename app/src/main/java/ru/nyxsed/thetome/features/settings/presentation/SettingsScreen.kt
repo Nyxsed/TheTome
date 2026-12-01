@@ -20,6 +20,7 @@ import ru.nyxsed.thetome.core.domain.models.ItemType
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.RoleType
 import ru.nyxsed.thetome.core.domain.models.Scenery
+import ru.nyxsed.thetome.core.domain.online.ServerAddress
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 import ru.nyxsed.thetome.core.presentation.components.CustomVerticalScrollbar
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
@@ -31,6 +32,7 @@ import ru.nyxsed.thetome.ui.theme.DarkPurple
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
     onStartGameClicked: (pickRoleEnabled: Boolean) -> Unit,
+    onLobbyClicked: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -42,8 +44,14 @@ fun SettingsScreen(
         onRoleSelected = { viewModel.toggleRoleSelection(it) },
         onStartGameClicked = {
             val pickRoleEnabled = state.pickRoleEnabled
-            viewModel.saveGameState { onStartGameClicked(pickRoleEnabled) }
+            val isOnline = state.isOnline
+            viewModel.saveGameState {
+                // online games go through the lobby, the role picking screen is not used there
+                if (isOnline) onLobbyClicked() else onStartGameClicked(pickRoleEnabled)
+            }
         },
+        onOnlineModeChanged = { viewModel.setOnlineMode(it) },
+        onServerUrlChanged = { viewModel.changeServerUrl(it) },
         onRandomClicked = { viewModel.randomRoleSelection() },
         onAllowMultipleChanged = { viewModel.setAllowMultipleRoles(it) },
         onPickRoleEnabledChanged = { viewModel.setPickRoleEnabled(it) }
@@ -61,8 +69,13 @@ fun SettingsContent(
     onRandomClicked: () -> Unit,
     onAllowMultipleChanged: (Boolean) -> Unit,
     onPickRoleEnabledChanged: (Boolean) -> Unit,
+    onOnlineModeChanged: (Boolean) -> Unit,
+    onServerUrlChanged: (String) -> Unit,
 ) {
     val configuration = LocalConfiguration.current
+    val canStart = state.chosenRoles.size == state.playerCount &&
+        (!state.isOnline || ServerAddress.normalize(state.serverUrl) != null)
+    val startText = if (state.isOnline) R.string.text_to_lobby else R.string.text_start_game
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
 
     GameScreenBackground(null)
@@ -144,6 +157,15 @@ fun SettingsContent(
                         isLandscape = isLandscape
                     )
 
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    GameModeSelector(
+                        isOnline = state.isOnline,
+                        serverUrl = state.serverUrl,
+                        onOnlineModeChanged = onOnlineModeChanged,
+                        onServerUrlChanged = onServerUrlChanged,
+                    )
+
                     Spacer(modifier = Modifier.height(16.dp))
 
                     MultipleRolesSwitch(
@@ -152,13 +174,15 @@ fun SettingsContent(
                         isLandscape = isLandscape
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    if (!state.isOnline) {
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    PickRoleSwitch(
-                        pickRoleEnabled = state.pickRoleEnabled,
-                        onPickRoleEnabledChanged = onPickRoleEnabledChanged,
-                        isLandscape = isLandscape
-                    )
+                        PickRoleSwitch(
+                            pickRoleEnabled = state.pickRoleEnabled,
+                            onPickRoleEnabledChanged = onPickRoleEnabledChanged,
+                            isLandscape = isLandscape
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -187,13 +211,13 @@ fun SettingsContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(70.dp),
-                        enabled = state.chosenRoles.size == state.playerCount,
+                        enabled = canStart,
                         onClick = { onStartGameClicked() },
                         colors = ButtonDefaults.buttonColors()
                             .copy(containerColor = DarkPurple, disabledContainerColor = DarkPurple.copy(alpha = 0.5f))
                     ) {
                         Text(
-                            text = stringResource(R.string.text_start_game),
+                            text = stringResource(startText),
                             color = Color.White,
                             fontSize = 20.sp
                         )
@@ -239,6 +263,13 @@ fun SettingsContent(
                     isLandscape = isLandscape
                 )
 
+                GameModeSelector(
+                    isOnline = state.isOnline,
+                    serverUrl = state.serverUrl,
+                    onOnlineModeChanged = onOnlineModeChanged,
+                    onServerUrlChanged = onServerUrlChanged,
+                )
+
                 Spacer(modifier = Modifier.height(6.dp))
 
                 MultipleRolesSwitch(
@@ -247,11 +278,13 @@ fun SettingsContent(
                     isLandscape = isLandscape
                 )
 
-                PickRoleSwitch(
-                    pickRoleEnabled = state.pickRoleEnabled,
-                    onPickRoleEnabledChanged = onPickRoleEnabledChanged,
-                    isLandscape = isLandscape
-                )
+                if (!state.isOnline) {
+                    PickRoleSwitch(
+                        pickRoleEnabled = state.pickRoleEnabled,
+                        onPickRoleEnabledChanged = onPickRoleEnabledChanged,
+                        isLandscape = isLandscape
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -293,13 +326,13 @@ fun SettingsContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp, vertical = 8.dp),
-                    enabled = state.chosenRoles.size == state.playerCount,
+                    enabled = canStart,
                     onClick = { onStartGameClicked() },
                     colors = ButtonDefaults.buttonColors()
                         .copy(containerColor = DarkPurple, disabledContainerColor = DarkPurple.copy(alpha = 0.5f))
                 ) {
                     Text(
-                        text = stringResource(R.string.text_start_game),
+                        text = stringResource(startText),
                         color = Color.White,
                         fontSize = 16.sp
                     )

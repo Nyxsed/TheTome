@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -33,6 +34,8 @@ fun TopButtonsRow(
     onShareClicked: () -> Unit,
     onAddPlayerClicked: () -> Unit,
     onLockClicked: () -> Unit,
+    /** Set in online games, shows the button that opens the lobby. */
+    onLobbyClicked: (() -> Unit)? = null,
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     var isDialogVisible by remember { mutableStateOf(false) }
@@ -144,6 +147,20 @@ fun TopButtonsRow(
                 )
             }
         )
+
+        if (onLobbyClicked != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            SmallRoundIconButton(
+                onClick = onLobbyClicked,
+                icon = {
+                    Icon(
+                        contentDescription = "lobby",
+                        imageVector = Icons.Default.Person,
+                        tint = Color.White
+                    )
+                }
+            )
+        }
 
 //        Spacer(modifier = Modifier.width(8.dp))
 //        SmallRoundIconButton(

@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.features.card.presentation.CardScreen
 import ru.nyxsed.thetome.features.game.presentation.GameScreen
+import ru.nyxsed.thetome.features.lobby.presentation.LobbyScreen
 import ru.nyxsed.thetome.features.pickrole.presentation.PickRoleScreen
 import ru.nyxsed.thetome.features.settings.presentation.SettingsScreen
 import ru.nyxsed.thetome.features.start.presentation.StartScreen
@@ -33,6 +34,18 @@ fun AppNavHost(
             SettingsScreen(
                 onStartGameClicked = { pickRoleEnabled ->
                     navController.navigate(if (pickRoleEnabled) "pick_role" else "game")
+                },
+                onLobbyClicked = { navController.navigate("lobby") }
+            )
+        }
+        composable("lobby") {
+            LobbyScreen(
+                onToGameClicked = {
+                    if (navController.previousBackStackEntry?.destination?.route == "game") {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigate("game") { popUpTo("lobby") { inclusive = true } }
+                    }
                 }
             )
         }
@@ -52,6 +65,7 @@ fun AppNavHost(
         composable("game") {
             GameScreen(
                 onEditGameClicked = { navController.navigate("settings") },
+                onLobbyClicked = { navController.navigate("lobby") },
                 onCardClicked = { stringResourceId, roles ->
                     val cleanRoles = roles?.filterNotNull()
                     val rolesJson = Json.encodeToString(cleanRoles)

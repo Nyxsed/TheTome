@@ -834,4 +834,45 @@
     <string name="jinx_taovu_organ_grinder">If Taovu is about to be executed, and a living Organ Grinder has their ability (to extend Taovus life), the Storyteller announces that no one was executed.</string>
     <string name="jinx_taovu_hatter">If a player with the Taovu role changes their role, a Minion who lost their ability due to Taovus ability immediately dies.</string>
     <string name="jinx_taovu_pit_hag">If Taovu changes their role, a Minion who lost their ability due to Taovus ability immediately dies.</string>
+
+    <!-- Online mode -->
+    <string name="text_mode_offline">Offline</string>
+    <string name="text_mode_online">Online</string>
+    <string name="text_server_address">Server address</string>
+    <string name="text_server_address_invalid">Enter an address like https://example.com</string>
+    <string name="text_to_lobby">To the lobby</string>
+    <string name="text_lobby_title">Room</string>
+    <string name="text_lobby_creating">Creating a room…</string>
+    <string name="text_lobby_create_failed">Could not create a room</string>
+    <string name="text_lobby_to_game">To the game</string>
+    <string name="text_lobby_retry">Try again</string>
+    <string name="text_lobby_close">Close the room</string>
+    <string name="text_lobby_close_question">Close the room?</string>
+    <string name="text_lobby_close_attention">Players will be disconnected. The game on this device stays.</string>
+    <string name="text_lobby_seats">Seats: %1$d, joined: %2$d</string>
+    <string name="text_lobby_free_seat">Free seat</string>
+    <string name="text_lobby_no_phone">no phone</string>
+    <string name="text_lobby_player_online">online</string>
+    <string name="text_lobby_player_offline">offline</string>
+    <string name="text_lobby_unseated">No seat for them. Add seats in the game settings or remove them:</string>
+    <string name="text_lobby_add_manual">Player without a phone</string>
+    <string name="text_lobby_remove_question">Remove %1$s?</string>
+    <string name="text_lobby_move_up">Move up</string>
+    <string name="text_lobby_move_down">Move down</string>
+    <string name="text_lobby_add">Add a player</string>
+    <string name="text_lobby_remove">Remove the player</string>
+    <string name="text_lobby_qr">QR code to join the room</string>
+    <string name="text_lobby_connecting">Connecting…</string>
+    <string name="text_lobby_connected">Connected</string>
+    <string name="text_lobby_offline">No connection to the server, reconnecting. The game works without it.</string>
+    <string name="text_lobby_gone_title">The server no longer has this room</string>
+    <string name="text_lobby_gone_text">It was closed, expired or the server restarted. Create a new room: players will have to scan the new code.</string>
+    <string name="text_lobby_new_room">Create a new room</string>
+    <string name="text_lobby_replaced_title">The room is open on another device</string>
+    <string name="text_lobby_reconnect">Return here</string>
+    <string name="text_lobby_outdated_title">The app and the server have different versions</string>
+    <string name="text_error_network">No connection to the server</string>
+    <string name="text_error_rate_limited">Too many requests, wait a minute</string>
+    <string name="text_error_outdated">Update the app or the server</string>
+    <string name="text_error_server">The server answered with an error</string>
 </resources>

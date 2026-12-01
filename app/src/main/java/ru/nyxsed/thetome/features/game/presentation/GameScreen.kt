@@ -23,6 +23,7 @@ import ru.nyxsed.thetome.features.game.presentation.components.*
 fun GameScreen(
     viewModel: GameViewModel = hiltViewModel(),
     onEditGameClicked: () -> Unit,
+    onLobbyClicked: () -> Unit,
     onCardClicked: (Int, List<Role?>?) -> Unit,
     onDoublePressBack: () -> Unit,
 ) {
@@ -52,6 +53,7 @@ fun GameScreen(
         state = state,
         qrBitmap = qrBitmap,
         onEditGame = onEditGameClicked,
+        onLobby = onLobbyClicked,
         onCard = onCardClicked,
         onEditNotes = { viewModel.editNotes(it) },
         onChangeAliveStatus = { viewModel.changeAliveStatus(it) },
@@ -76,6 +78,7 @@ fun GameContent(
     state: GameState,
     qrBitmap: Bitmap?,
     onEditGame: () -> Unit,
+    onLobby: () -> Unit,
     onEditNotes: (String) -> Unit,
     onCard: (Int, List<Role?>?) -> Unit,
     onChangeAliveStatus: (Player) -> Unit,
@@ -105,6 +108,7 @@ fun GameContent(
             state = state,
             dialogState = dialogState,
             onCard = onCard,
+            onLobby = onLobby,
             onChangeBluffs = onChangeBluffs,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = onMoveToNextAction,
@@ -118,6 +122,7 @@ fun GameContent(
             state = state,
             dialogState = dialogState,
             onCard = onCard,
+            onLobby = onLobby,
             onChangeBluffs = onChangeBluffs,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = onMoveToNextAction,
@@ -171,6 +176,7 @@ private fun LandscapeLayout(
     state: GameState,
     dialogState: DialogState,
     onCard: (Int, List<Role?>?) -> Unit,
+    onLobby: () -> Unit,
     onChangeBluffs: (List<Role?>) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -196,7 +202,7 @@ private fun LandscapeLayout(
                 .fillMaxHeight()
                 .padding(8.dp)
         ) {
-            TopButtonsSection(state, dialogState, onCard, onPositionModeChanged)
+            TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
             Spacer(Modifier.height(16.dp))
             MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs)
             Spacer(Modifier.height(16.dp))
@@ -210,6 +216,7 @@ private fun PortraitLayout(
     state: GameState,
     dialogState: DialogState,
     onCard: (Int, List<Role?>?) -> Unit,
+    onLobby: () -> Unit,
     onChangeBluffs: (List<Role?>) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -227,7 +234,7 @@ private fun PortraitLayout(
                     .asPaddingValues()
             )
     ) {
-        TopButtonsSection(state, dialogState, onCard, onPositionModeChanged)
+        TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
         Spacer(Modifier.height(20.dp))
         PlayersWheelSection(state, dialogState, onReorderPlayers, onDeleteToken, onPositionChanged)
         Spacer(Modifier.height(20.dp))
@@ -243,6 +250,7 @@ private fun TopButtonsSection(
     dialogState: DialogState,
     onCard: (Int, List<Role?>?) -> Unit,
     onPositionModeChanged: () -> Unit,
+    onLobby: () -> Unit,
 ) {
     val menuItems = rememberMenuItems(state, onCard)
 
@@ -256,6 +264,7 @@ private fun TopButtonsSection(
         onShareClicked = { dialogState.isShareDialogRaised = true },
         onAddPlayerClicked = { dialogState.isAddPlayerDialogRaised = true },
         onLockClicked = onPositionModeChanged,
+        onLobbyClicked = if (state.isOnline) onLobby else null,
         menuItems = menuItems,
     )
 }
