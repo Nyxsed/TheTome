@@ -1,5 +1,6 @@
 package ru.nyxsed.thetome.features.settings.presentation
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -416,6 +417,7 @@ fun PickRoleSwitch(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerCountSlider(
     maxPlayers: Int,
@@ -429,6 +431,9 @@ fun PlayerCountSlider(
             onValueChange(maxPlayers.toFloat())
         }
     }
+    val sliderInteractions = remember { MutableInteractionSource() }
+    val sliderSteps = 9
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth()
@@ -438,10 +443,20 @@ fun PlayerCountSlider(
                 modifier = Modifier.width(if (isLandscape) 230.dp else 260.dp),
                 value = sliderPosition,
                 onValueChange = { onValueChange(it) },
-                steps = 9,
+                steps = sliderSteps,
                 valueRange = 5f..maxPlayers.toFloat(),
-                colors = SliderDefaults.colors()
-                    .copy(thumbColor = DarkPurple, activeTrackColor = DarkPurple, inactiveTrackColor = DarkPurple.copy(alpha = 0.5f))
+                interactionSource = sliderInteractions,
+                thumb = { RoundSliderThumb(sliderInteractions, color = DarkPurple) },
+                track = { slider ->
+                    val start = slider.valueRange.start
+                    val length = slider.valueRange.endInclusive - start
+                    ThinSliderTrack(
+                        fraction = if (length > 0) ((slider.value - start) / length).coerceIn(0f, 1f) else 0f,
+                        steps = sliderSteps,
+                        activeColor = DarkPurple,
+                        inactiveColor = DarkPurple.copy(alpha = 0.5f),
+                    )
+                },
             )
 
             Spacer(modifier = Modifier.width(6.dp))

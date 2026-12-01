@@ -35,6 +35,7 @@ import ru.nyxsed.thetome.core.domain.models.online.EndReason
 import ru.nyxsed.thetome.core.domain.models.online.LobbyPlayer
 import ru.nyxsed.thetome.core.domain.online.SeatSync.isFree
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
+import ru.nyxsed.thetome.core.presentation.components.outlinedButtonBorder
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 
 private val OnlineGreen = Color(0xFF2E7D32)
@@ -142,6 +143,7 @@ fun LobbyContent(state: LobbyState, actions: LobbyActions) {
             OutlinedButton(
                 modifier = Modifier.weight(1f).height(56.dp),
                 onClick = actions.onToGame,
+                border = outlinedButtonBorder(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
             ) {
                 Text(stringResource(R.string.text_lobby_to_game), fontSize = 16.sp)
@@ -409,6 +411,7 @@ private fun CloseRoomButton(modifier: Modifier, isClosing: Boolean, onCloseRoom:
         modifier = modifier.height(56.dp),
         enabled = !isClosing,
         onClick = { asking = true },
+        border = outlinedButtonBorder(),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
     ) {
         Text(stringResource(R.string.text_lobby_close), textAlign = TextAlign.Center)

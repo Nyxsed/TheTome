@@ -26,6 +26,7 @@ import ru.nyxsed.thetome.core.domain.online.RoundPlan
 import ru.nyxsed.thetome.core.domain.online.SeatIssue
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
 import ru.nyxsed.thetome.features.game.presentation.components.RolePickerDialog
+import ru.nyxsed.thetome.core.presentation.components.outlinedButtonBorder
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 
 private val Gray = Color(0xFF6B6B6B)
@@ -238,6 +239,7 @@ private fun Header(state: DealState, onDeal: () -> Unit, onAssignManually: () ->
             OutlinedButton(
                 modifier = Modifier.weight(1f),
                 onClick = onAssignManually,
+                border = outlinedButtonBorder(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
             ) {
                 Text(stringResource(R.string.text_deal_manual), textAlign = TextAlign.Center)

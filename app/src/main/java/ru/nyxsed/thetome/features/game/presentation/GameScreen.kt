@@ -3,7 +3,6 @@ package ru.nyxsed.thetome.features.game.presentation
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -276,13 +275,7 @@ private fun OnlineNotice(notice: OnlineProblem?, onClick: () -> Unit) {
         text = stringResource(notice.text),
         modifier = Modifier
             .fillMaxWidth()
-            // keep the explicit indication: the plain clickable(onClick) crashes here, the
-            // project's Material and Foundation versions don't agree on how a ripple is made
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() },
-                onClick = onClick,
-            )
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 4.dp),
         color = Color.White,
         textAlign = TextAlign.Center,
