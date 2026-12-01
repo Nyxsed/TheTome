@@ -15,4 +15,6 @@ data class Player(
     val y: Float? = null,
     /** Online mode: id of the server player who sits here. */
     val remotePlayerId: String? = null,
+    /** Set when the player must see another role than [role], see DealRules. */
+    val shownRole: Role? = null,
 )

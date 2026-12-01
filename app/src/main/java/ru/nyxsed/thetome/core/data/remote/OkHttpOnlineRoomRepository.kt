@@ -25,6 +25,7 @@ import ru.nyxsed.thetome.core.domain.models.online.EndReason
 import ru.nyxsed.thetome.core.domain.models.online.LobbyPlayer
 import ru.nyxsed.thetome.core.domain.models.online.OnlineException
 import ru.nyxsed.thetome.core.domain.models.online.OnlineRoom
+import ru.nyxsed.thetome.core.domain.models.online.PublishedRound
 import ru.nyxsed.thetome.core.domain.models.online.RoomEvent
 import ru.nyxsed.thetome.core.domain.repository.OnlineRoomRepository
 import java.io.IOException
@@ -58,6 +59,16 @@ class OkHttpOnlineRoomRepository(
 
     override suspend fun closeRoom(room: OnlineRoom) {
         execute(hostRequest(room, "").delete())
+    }
+
+    override suspend fun putRound(room: OnlineRoom, round: PublishedRound) {
+        val assignments = round.cards.map { (playerId, card) -> RoleAssignmentDto(playerId, card) }
+        val body = json.encodeToString(RoundRequest(round.roundId, round.locale, assignments))
+        execute(hostRequest(room, "/round").put(body.toJsonBody()))
+    }
+
+    override suspend fun dropRound(room: OnlineRoom) {
+        execute(hostRequest(room, "/round").delete())
     }
 
     private fun request(serverUrl: String, path: String): Request.Builder {

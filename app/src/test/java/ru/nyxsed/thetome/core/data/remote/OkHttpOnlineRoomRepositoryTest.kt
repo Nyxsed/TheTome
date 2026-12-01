@@ -21,6 +21,8 @@ import ru.nyxsed.thetome.core.domain.models.online.EndReason
 import ru.nyxsed.thetome.core.domain.models.online.LobbyPlayer
 import ru.nyxsed.thetome.core.domain.models.online.OnlineException
 import ru.nyxsed.thetome.core.domain.models.online.OnlineRoom
+import ru.nyxsed.thetome.core.domain.models.online.PublishedRound
+import ru.nyxsed.thetome.core.domain.models.online.RoleCard
 import ru.nyxsed.thetome.core.domain.models.online.RoomEvent
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -102,6 +104,25 @@ class OkHttpOnlineRoomRepositoryTest {
         )
         requests.forEach { assertEquals("Bearer h_secret", it.getHeader("Authorization")) }
         assertEquals("""{"playerIds":["p_2","p_3"],"protocolVersion":1}""", requests[1].body.readUtf8())
+    }
+
+    @Test
+    fun `a round is sent in the protocol shape and can be dropped`() = run {
+        answer(200, """{"protocolVersion":1,"roundId":"id","number":1,"revision":1}""")
+        answer(204)
+        val card = RoleCard("icon_chef", "Повар", "Способность", "townsfolk")
+
+        repository.putRound(room, PublishedRound("K7MPQ", "id", "ru", mapOf("p_1" to card)))
+        repository.dropRound(room)
+
+        val put = server.takeRequest()
+        assertEquals("PUT /api/v1/rooms/K7MPQ/round HTTP/1.1", put.requestLine)
+        assertEquals(
+            """{"roundId":"id","locale":"ru","assignments":[{"playerId":"p_1","role":{"key":"icon_chef",""" +
+                """"name":"Повар","ability":"Способность","team":"townsfolk","alignment":null}}],"protocolVersion":1}""",
+            put.body.readUtf8(),
+        )
+        assertEquals("DELETE /api/v1/rooms/K7MPQ/round HTTP/1.1", server.takeRequest().requestLine)
     }
 
     @Test

@@ -53,5 +53,9 @@ class OnlineException(val code: String?, cause: Throwable? = null) :
         const val UNAUTHORIZED = "UNAUTHORIZED"
         const val RATE_LIMITED = "RATE_LIMITED"
         const val UNSUPPORTED_PROTOCOL = "UNSUPPORTED_PROTOCOL"
+        const val PLAYERS_CHANGED = "PLAYERS_CHANGED"
+        const val ROUND_FINISHED = "ROUND_FINISHED"
+        const val INVALID_ROLE = "INVALID_ROLE"
+        const val BAD_REQUEST = "BAD_REQUEST"
     }
 }

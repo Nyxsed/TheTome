@@ -1,6 +1,7 @@
 package ru.nyxsed.thetome.core.data.remote
 
 import kotlinx.serialization.Serializable
+import ru.nyxsed.thetome.core.domain.models.online.RoleCard
 
 /*
  * Messages of the online protocol. The source of truth is docs/protocol.md
@@ -16,6 +17,17 @@ data class CreateRoomResponse(val roomCode: String, val hostToken: String, val j
 
 @Serializable
 data class SeatingRequest(val playerIds: List<String>, val protocolVersion: Int = PROTOCOL_VERSION)
+
+@Serializable
+data class RoundRequest(
+    val roundId: String,
+    val locale: String,
+    val assignments: List<RoleAssignmentDto>,
+    val protocolVersion: Int = PROTOCOL_VERSION,
+)
+
+@Serializable
+data class RoleAssignmentDto(val playerId: String, val role: RoleCard)
 
 @Serializable
 data class ErrorResponse(val error: ErrorBody)

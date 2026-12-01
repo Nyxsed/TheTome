@@ -12,6 +12,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import ru.nyxsed.thetome.BuildConfig
 import ru.nyxsed.thetome.core.domain.models.online.OnlineRoom
+import ru.nyxsed.thetome.core.domain.models.online.RoundOutbox
 import ru.nyxsed.thetome.core.domain.repository.OnlineSettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,6 +21,7 @@ import javax.inject.Singleton
 private val Context.onlineDataStore by preferencesDataStore(name = "online")
 private val KEY_SERVER_URL = stringPreferencesKey("server_url")
 private val KEY_ROOM = stringPreferencesKey("room")
+private val KEY_OUTBOX = stringPreferencesKey("outbox")
 
 @Singleton
 class OnlineSettingsRepositoryImpl @Inject constructor(
@@ -52,6 +54,25 @@ class OnlineSettingsRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override val outbox: Flow<RoundOutbox> = context.onlineDataStore.data
+        .map { decodeOutbox(it[KEY_OUTBOX]) }
+        .distinctUntilChanged()
+
+    override suspend fun updateOutbox(transform: (RoundOutbox) -> RoundOutbox) {
+        context.onlineDataStore.edit { prefs ->
+            val current = decodeOutbox(prefs[KEY_OUTBOX])
+            val updated = transform(current)
+            if (updated != current) prefs[KEY_OUTBOX] = json.encodeToString(RoundOutbox.serializer(), updated)
+        }
+    }
+
+    private fun decodeOutbox(text: String?): RoundOutbox =
+        try {
+            text?.let { json.decodeFromString(RoundOutbox.serializer(), it) } ?: RoundOutbox()
+        } catch (e: SerializationException) {
+            RoundOutbox()
+        }
 
     private fun decodeRoom(text: String): OnlineRoom? =
         try {
