@@ -21,8 +21,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Server of the online mode, can be changed in the app. Override: -PthetomeServerUrl=https://...
+    val serverUrl = providers.gradleProperty("thetomeServerUrl").orNull
+
     buildTypes {
+        debug {
+            // 10.0.2.2 is the development PC as seen from the emulator
+            buildConfigField("String", "DEFAULT_SERVER_URL", "\"${serverUrl ?: "http://10.0.2.2:8080"}\"")
+        }
         release {
+            buildConfigField("String", "DEFAULT_SERVER_URL", "\"${serverUrl.orEmpty()}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -41,6 +49,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     lint {
         checkReleaseBuilds = false
@@ -80,6 +89,10 @@ dependencies {
 
     // Serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Online mode: REST and WebSocket in one library. 4.x is built with an older Kotlin than ours
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 
     // QR codes (zxing core only: QRCodeWriter is used directly in GenerateQrUseCase)
     implementation("com.google.zxing:core:3.5.2")

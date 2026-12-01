@@ -35,6 +35,18 @@ class GameStateRepositoryImpl @Inject constructor(
             }
     }
 
+    override suspend fun updateGameState(transform: (GameState) -> GameState) {
+        context.gameStateDataStore.updateData { preferences ->
+            val current = preferences[KEY_GAME_STATE]?.let { decodeGameState(it) }
+                ?: return@updateData preferences
+            val updated = transform(current)
+            if (updated == current) return@updateData preferences
+            preferences.toMutablePreferences().apply {
+                this[KEY_GAME_STATE] = json.encodeToString(GameState.serializer(), updated)
+            }
+        }
+    }
+
     // A save that can't be read (e.g. the old format with numeric resource ids) counts as no save.
     private fun decodeGameState(jsonString: String): GameState? =
         try {

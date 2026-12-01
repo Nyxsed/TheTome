@@ -13,4 +13,6 @@ data class Player(
     val haveGhostVote: Boolean = true,
     val x: Float? = null,
     val y: Float? = null,
+    /** Online mode: id of the server player who sits here. */
+    val remotePlayerId: String? = null,
 )

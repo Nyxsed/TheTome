@@ -5,15 +5,14 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
+        <!-- The online room with its secret host token must not leave the device -->
+        <exclude domain="file" path="datastore/online.preferences_pb" />
         <!-- TODO: Use <include> and <exclude> to control what is backed up.
         <include .../>
         <exclude .../>
         -->
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="file" path="datastore/online.preferences_pb" />
     </device-transfer>
-    -->
 </data-extraction-rules>

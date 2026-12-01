@@ -6,4 +6,7 @@ import ru.nyxsed.thetome.core.domain.models.GameState
 interface GameStateRepository {
     suspend fun saveGameState(gameState: GameState)
     suspend fun loadGameState(): Flow<GameState?>
+
+    /** Changes the stored game atomically. Does nothing without a stored game. */
+    suspend fun updateGameState(transform: (GameState) -> GameState)
 }
