@@ -12,6 +12,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.features.card.presentation.CardScreen
+import ru.nyxsed.thetome.features.deal.presentation.DealScreen
 import ru.nyxsed.thetome.features.game.presentation.GameScreen
 import ru.nyxsed.thetome.features.lobby.presentation.LobbyScreen
 import ru.nyxsed.thetome.features.pickrole.presentation.PickRoleScreen
@@ -23,6 +24,13 @@ fun AppNavHost(
     navController: NavHostController,
     onExitApp: () -> Unit
 ) {
+    // back to the game screen already open, otherwise a new one replacing the online screens
+    val openGame = {
+        if (!navController.popBackStack("game", inclusive = false)) {
+            navController.navigate("game") { popUpTo("lobby") { inclusive = true } }
+        }
+    }
+
     NavHost(navController = navController, startDestination = "start") {
         composable("start") {
             StartScreen(
@@ -40,13 +48,14 @@ fun AppNavHost(
         }
         composable("lobby") {
             LobbyScreen(
-                onToGameClicked = {
-                    if (navController.previousBackStackEntry?.destination?.route == "game") {
-                        navController.popBackStack()
-                    } else {
-                        navController.navigate("game") { popUpTo("lobby") { inclusive = true } }
-                    }
-                }
+                onToGameClicked = openGame,
+                onRolesClicked = { navController.navigate("roles") }
+            )
+        }
+        composable("roles") {
+            DealScreen(
+                onAssignManually = openGame,
+                onNewGame = { navController.navigate("settings") }
             )
         }
         composable("pick_role") {
@@ -66,6 +75,7 @@ fun AppNavHost(
             GameScreen(
                 onEditGameClicked = { navController.navigate("settings") },
                 onLobbyClicked = { navController.navigate("lobby") },
+                onRolesClicked = { navController.navigate("roles") },
                 onCardClicked = { stringResourceId, roles ->
                     val cleanRoles = roles?.filterNotNull()
                     val rolesJson = Json.encodeToString(cleanRoles)

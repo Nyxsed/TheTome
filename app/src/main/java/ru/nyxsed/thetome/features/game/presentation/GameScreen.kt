@@ -2,10 +2,17 @@ package ru.nyxsed.thetome.features.game.presentation
 
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -17,6 +24,7 @@ import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.presentation.components.BackHandlerInterceptor
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
+import ru.nyxsed.thetome.features.deal.presentation.OnlineProblem
 import ru.nyxsed.thetome.features.game.presentation.components.*
 
 @Composable
@@ -24,10 +32,12 @@ fun GameScreen(
     viewModel: GameViewModel = hiltViewModel(),
     onEditGameClicked: () -> Unit,
     onLobbyClicked: () -> Unit,
+    onRolesClicked: () -> Unit,
     onCardClicked: (Int, List<Role?>?) -> Unit,
     onDoublePressBack: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
+    val onlineNotice by viewModel.onlineNotice.collectAsState()
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
     BackHandlerInterceptor(onDoublePressed = onDoublePressBack)
@@ -54,6 +64,8 @@ fun GameScreen(
         qrBitmap = qrBitmap,
         onEditGame = onEditGameClicked,
         onLobby = onLobbyClicked,
+        onRoles = onRolesClicked,
+        onlineNotice = onlineNotice,
         onCard = onCardClicked,
         onEditNotes = { viewModel.editNotes(it) },
         onChangeAliveStatus = { viewModel.changeAliveStatus(it) },
@@ -79,6 +91,8 @@ fun GameContent(
     qrBitmap: Bitmap?,
     onEditGame: () -> Unit,
     onLobby: () -> Unit,
+    onRoles: () -> Unit,
+    onlineNotice: OnlineProblem?,
     onEditNotes: (String) -> Unit,
     onCard: (Int, List<Role?>?) -> Unit,
     onChangeAliveStatus: (Player) -> Unit,
@@ -109,6 +123,8 @@ fun GameContent(
             dialogState = dialogState,
             onCard = onCard,
             onLobby = onLobby,
+            onRoles = onRoles,
+            onlineNotice = onlineNotice,
             onChangeBluffs = onChangeBluffs,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = onMoveToNextAction,
@@ -123,6 +139,8 @@ fun GameContent(
             dialogState = dialogState,
             onCard = onCard,
             onLobby = onLobby,
+            onRoles = onRoles,
+            onlineNotice = onlineNotice,
             onChangeBluffs = onChangeBluffs,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = onMoveToNextAction,
@@ -177,6 +195,8 @@ private fun LandscapeLayout(
     dialogState: DialogState,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
+    onRoles: () -> Unit,
+    onlineNotice: OnlineProblem?,
     onChangeBluffs: (List<Role?>) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -203,6 +223,7 @@ private fun LandscapeLayout(
                 .padding(8.dp)
         ) {
             TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
+            OnlineNotice(onlineNotice, onRoles)
             Spacer(Modifier.height(16.dp))
             MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs)
             Spacer(Modifier.height(16.dp))
@@ -217,6 +238,8 @@ private fun PortraitLayout(
     dialogState: DialogState,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
+    onRoles: () -> Unit,
+    onlineNotice: OnlineProblem?,
     onChangeBluffs: (List<Role?>) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -235,6 +258,7 @@ private fun PortraitLayout(
             )
     ) {
         TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
+            OnlineNotice(onlineNotice, onRoles)
         Spacer(Modifier.height(20.dp))
         PlayersWheelSection(state, dialogState, onReorderPlayers, onDeleteToken, onPositionChanged)
         Spacer(Modifier.height(20.dp))
@@ -242,6 +266,28 @@ private fun PortraitLayout(
         Spacer(Modifier.height(8.dp))
         ReminderSection(modifier = Modifier.weight(1f), state, onMoveToPreviousAction, onMoveToNextAction)
     }
+}
+
+/** Nothing at all in an offline game. Tapping it opens the roles screen. */
+@Composable
+private fun OnlineNotice(notice: OnlineProblem?, onClick: () -> Unit) {
+    if (notice == null) return
+    Text(
+        text = stringResource(notice.text),
+        modifier = Modifier
+            .fillMaxWidth()
+            // keep the explicit indication: the plain clickable(onClick) crashes here, the
+            // project's Material and Foundation versions don't agree on how a ripple is made
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() },
+                onClick = onClick,
+            )
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        color = Color.White,
+        textAlign = TextAlign.Center,
+        style = LocalTextStyle.current.copy(background = notice.color),
+    )
 }
 
 @Composable

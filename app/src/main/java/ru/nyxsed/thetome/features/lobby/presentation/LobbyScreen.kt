@@ -43,6 +43,7 @@ private val ErrorRed = Color(0xFF8C1C13)
 
 class LobbyActions(
     val onToGame: () -> Unit,
+    val onToRoles: () -> Unit,
     val onCreateRoom: () -> Unit,
     val onReconnect: () -> Unit,
     val onCloseRoom: () -> Unit,
@@ -56,6 +57,7 @@ class LobbyActions(
 fun LobbyScreen(
     viewModel: LobbyViewModel = hiltViewModel(),
     onToGameClicked: () -> Unit,
+    onRolesClicked: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -63,6 +65,7 @@ fun LobbyScreen(
         state = state,
         actions = LobbyActions(
             onToGame = onToGameClicked,
+            onToRoles = onRolesClicked,
             onCreateRoom = viewModel::createRoom,
             onReconnect = viewModel::reconnect,
             onCloseRoom = { viewModel.closeRoom(onClosed = onToGameClicked) },
@@ -118,6 +121,16 @@ fun LobbyContent(state: LobbyState, actions: LobbyActions) {
             }
         }
 
+        if (state.phase == LobbyPhase.Open) {
+            Button(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(52.dp),
+                onClick = actions.onToRoles,
+                colors = ButtonDefaults.buttonColors().copy(containerColor = DarkPurple)
+            ) {
+                Text(stringResource(R.string.text_lobby_to_roles), color = Color.White, fontSize = 16.sp)
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -126,12 +139,12 @@ fun LobbyContent(state: LobbyState, actions: LobbyActions) {
                 CloseRoomButton(Modifier.weight(1f), state.isClosing, actions.onCloseRoom)
             }
             // the game goes on without the server
-            Button(
+            OutlinedButton(
                 modifier = Modifier.weight(1f).height(56.dp),
                 onClick = actions.onToGame,
-                colors = ButtonDefaults.buttonColors().copy(containerColor = DarkPurple)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
             ) {
-                Text(stringResource(R.string.text_lobby_to_game), color = Color.White, fontSize = 16.sp)
+                Text(stringResource(R.string.text_lobby_to_game), fontSize = 16.sp)
             }
         }
     }

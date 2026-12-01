@@ -5,10 +5,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.nyxsed.thetome.core.domain.models.*
+import ru.nyxsed.thetome.core.domain.online.OnlineSession
+import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
+import ru.nyxsed.thetome.features.deal.presentation.OnlineProblem
+import ru.nyxsed.thetome.features.deal.presentation.onlineNotice
 import ru.nyxsed.thetome.core.domain.usecase.GenerateQrUseCase
 import ru.nyxsed.thetome.core.domain.usecase.LoadGameStateUseCase
 import ru.nyxsed.thetome.core.domain.usecase.RoleDistributionUseCase
@@ -20,11 +28,18 @@ class GameViewModel @Inject constructor(
     private val loadGameUseCase: LoadGameStateUseCase,
     private val saveGameStateUseCase: SaveGameStateUseCase,
     private val generateQrUseCase: GenerateQrUseCase,
-    private val roleDistributionUseCase: RoleDistributionUseCase
+    private val roleDistributionUseCase: RoleDistributionUseCase,
+    onlineSession: OnlineSession,
+    roleCards: RoleCardFactory,
 ) : ViewModel() {
 
     val _state = MutableStateFlow(GameState(null))
     val state = _state.asStateFlow()
+
+    /** Shown over an online game: a lost connection or roles the players don't have yet. */
+    val onlineNotice: StateFlow<OnlineProblem?> = combine(_state, onlineSession.state) { game, online ->
+        if (game.isOnline) onlineNotice(game.players.orEmpty(), online, roleCards::card) else null
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     init {
         viewModelScope.launch {
@@ -143,7 +158,7 @@ class GameViewModel @Inject constructor(
     fun changeRole(player: Player, role: Role?) {
         _state.update { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
-                if (currentPlayer == player) currentPlayer.copy(role = role) else currentPlayer
+                if (currentPlayer == player) currentPlayer.copy(role = role, shownRole = null) else currentPlayer
             }
 
             val updatedFabled =

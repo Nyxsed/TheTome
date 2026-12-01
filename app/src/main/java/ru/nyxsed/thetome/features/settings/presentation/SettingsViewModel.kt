@@ -9,6 +9,7 @@ import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.Scenery
+import ru.nyxsed.thetome.core.domain.online.OnlineSession
 import ru.nyxsed.thetome.core.domain.online.SeatSync
 import ru.nyxsed.thetome.core.domain.online.ServerAddress
 import ru.nyxsed.thetome.core.domain.repository.OnlineSettingsRepository
@@ -25,6 +26,7 @@ class SettingsViewModel @Inject constructor(
     private val loadGameStateUseCase: LoadGameStateUseCase,
     private val getListSceneryUseCase: GetListSceneryUseCase,
     private val onlineSettings: OnlineSettingsRepository,
+    private val onlineSession: OnlineSession,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -105,6 +107,8 @@ class SettingsViewModel @Inject constructor(
         )
         viewModelScope.launch {
             if (isOnline && serverUrl != null) onlineSettings.saveServerUrl(serverUrl)
+            // does nothing unless roles of an online game were sent
+            onlineSession.endRound()
             saveGameStateUseCase(gameState)
             // navigate only after the new game is stored, so next screens never read the old one
             onSaved()
