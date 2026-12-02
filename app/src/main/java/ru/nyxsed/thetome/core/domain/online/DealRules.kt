@@ -121,6 +121,8 @@ object DealRules {
                 shownRole = null,
                 tokens = emptyList(),
                 isAlive = true,
+                deathDay = null,
+                deathPhase = null,
                 isDrunk = false,
                 haveGhostVote = true,
             )

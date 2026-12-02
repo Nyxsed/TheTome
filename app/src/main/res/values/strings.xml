@@ -35,6 +35,9 @@
     <string name="text_press_again">Press again</string>
     <string name="text_rename">Rename</string>
     <string name="text_change_role">Change role</string>
+    <string name="text_dead">dead</string>
+    <string name="action_day_saint">If the Saint dies by execution, their team loses. Declare that the game is over</string>
+    <string name="action_day_klutz">When the Klutz learns that they died, they publicly choose an alive player. Do not prompt them. If that player is evil, good loses</string>
     <string name="text_kill_player">Kill player</string>
     <string name="text_revive_player">Revive player</string>
     <string name="text_show_card">Show card</string>
@@ -918,4 +921,6 @@
     <string name="text_wiki">Wiki</string>
     <string name="text_wiki_main">Main page</string>
     <string name="text_server_address_missing">Set the server address in the settings</string>
+    <string name="settings_coffee_title">Buy me a coffee!</string>
+    <string name="settings_coffee_description">A thank-you for the app</string>
 </resources>

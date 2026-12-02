@@ -597,6 +597,7 @@ object RoleProvider {
         type = RoleType.OUTSIDER,
         roleName = R.string.role_name_saint,
         ability = R.string.role_ability_saint,
+        dayActionId = R.string.action_day_saint,
         iconRes = R.drawable.icon_saint,
         nightPriority = 999,
     )
@@ -695,6 +696,7 @@ object RoleProvider {
         type = RoleType.OUTSIDER,
         roleName = R.string.role_name_klutz,
         ability = R.string.role_ability_klutz,
+        dayActionId = R.string.action_day_klutz,
         iconRes = R.drawable.icon_klutz,
         nightPriority = 999,
     )

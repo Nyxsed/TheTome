@@ -8,7 +8,9 @@ import ru.nyxsed.thetome.R
 data class Action(
     val role: Role?,
     @Serializable(with = ResourceIdSerializer::class)
-    @StringRes val res: Int
+    @StringRes val res: Int,
+    /** Every player with the role is dead, but the hint still matters. */
+    val isDead: Boolean = false,
 ) {
     companion object {
         val showDemonId: Int = R.string.action_show_demon

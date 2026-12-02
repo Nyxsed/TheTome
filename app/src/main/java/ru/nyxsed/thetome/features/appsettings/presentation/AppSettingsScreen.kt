@@ -89,6 +89,8 @@ fun AppSettingsScreen(
                     WikiLink(name) { openWiki(name) }
                 }
             }
+
+            CoffeeButton()
         }
     }
 }

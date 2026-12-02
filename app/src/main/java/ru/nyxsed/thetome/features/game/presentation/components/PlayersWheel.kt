@@ -20,8 +20,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
+import ru.nyxsed.thetome.core.domain.models.AfterDeath
+import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.ItemType
 import ru.nyxsed.thetome.core.domain.models.Player
+import ru.nyxsed.thetome.core.domain.models.deadAbility
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 import kotlin.math.*
 
@@ -29,6 +32,8 @@ import kotlin.math.*
 fun PlayersWheel(
     modifier: Modifier = Modifier,
     players: List<Player>,
+    currentDay: Int,
+    currentPhase: GamePhase,
     fabledEnabled: Boolean,
     fabled: Player?,
     onClick: (Player) -> Unit,
@@ -292,6 +297,11 @@ fun PlayersWheel(
                         centerIcon = player.role?.iconRes,
                         isEnabled = player.isAlive,
                         haveGhostVote = player.haveGhostVote,
+                        badge = when (player.deadAbility(currentDay, currentPhase)) {
+                            AfterDeath.ALWAYS -> "∞"
+                            AfterDeath.ON_DEATH -> "!"
+                            AfterDeath.NEVER -> null
+                        },
                         onClick = { onClick(player) },
                         onLongClick = null
                     )

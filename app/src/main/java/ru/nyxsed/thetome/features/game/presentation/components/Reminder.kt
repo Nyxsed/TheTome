@@ -20,9 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.models.Action
 import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.ItemType
@@ -180,6 +182,14 @@ fun Reminder(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
+                                    if (action.isDead) {
+                                        Text(
+                                            text = stringResource(R.string.text_dead).uppercase(),
+                                            color = iconTint,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
                                     Text(
                                         text = text,
                                         color = if (currentPhase in listOf(
@@ -280,6 +290,9 @@ private fun RoleIconItem(
             size = 48.dp,
             centerIcon = action.role?.iconRes,
             isSelected = isSelected,
+            isEnabled = !action.isDead,
+            haveGhostVote = false,
+            topText = if (action.isDead) stringResource(R.string.text_dead) else null,
             bottomText = action.role?.roleName?.let { stringResource(it) } ?: ""
         )
     }

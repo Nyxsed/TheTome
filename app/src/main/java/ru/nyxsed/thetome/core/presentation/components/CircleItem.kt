@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.models.ItemType
+import ru.nyxsed.thetome.ui.theme.DarkPurple
 
 
 @Composable
@@ -47,6 +48,7 @@ fun CircleItem(
     isEnabled: Boolean = true,
     haveGhostVote: Boolean = true,
     isSelected: Boolean = false,
+    badge: String? = null,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -141,6 +143,19 @@ fun CircleItem(
                 contentAlignment = Alignment.Center
             ) {
 
+            }
+        }
+
+        if (badge != null) {
+            val fontSize = with(density) { (size * 0.2f).toSp() }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(size * 0.28f)
+                    .background(DarkPurple, shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(badge, fontSize = fontSize, lineHeight = fontSize, color = Color.White)
             }
         }
     }

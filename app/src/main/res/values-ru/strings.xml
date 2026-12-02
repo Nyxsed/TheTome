@@ -32,6 +32,9 @@
     <string name="text_press_again">Нажмите ещё раз</string>
     <string name="text_rename">Переименовать</string>
     <string name="text_change_role">Сменить роль</string>
+    <string name="text_dead">мёртв</string>
+    <string name="action_day_saint">Если Святой умирает от казни, его команда проигрывает. Объявите конец игры</string>
+    <string name="action_day_klutz">Когда Растяпа узнаёт о своей смерти, он публично выбирает живого игрока. Не напоминайте ему об этом. Если выбранный игрок злой, добро проигрывает</string>
     <string name="text_kill_player">Убить игрока</string>
     <string name="text_revive_player">Возродить игрока</string>
     <string name="text_show_card">Показать карточку</string>
@@ -902,4 +905,6 @@
     <string name="text_wiki">Вики</string>
     <string name="text_wiki_main">Главная страница</string>
     <string name="text_server_address_missing">Укажите адрес сервера в настройках</string>
+    <string name="settings_coffee_title">Купи мне кофе!</string>
+    <string name="settings_coffee_description">Благодарность за приложение</string>
 </resources>

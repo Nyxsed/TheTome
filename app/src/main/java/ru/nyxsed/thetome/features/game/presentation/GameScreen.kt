@@ -372,6 +372,8 @@ private fun PlayersWheelSection(
                 .fillMaxWidth()
                 .aspectRatio(1f),
             players = state.players,
+            currentDay = state.currentDay,
+            currentPhase = state.currentPhase,
             fabledEnabled = showStoryteller,
             fabled = state.fabled,
             freePositionMode = state.freePosition,

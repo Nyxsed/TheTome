@@ -17,4 +17,7 @@ data class Player(
     val remotePlayerId: String? = null,
     /** Set when the player must see another role than [role], see DealRules. */
     val shownRole: Role? = null,
+    /** When the player died, null for the living. */
+    val deathDay: Int? = null,
+    val deathPhase: GamePhase? = null,
 )

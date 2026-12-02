@@ -19,6 +19,7 @@ import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
 import ru.nyxsed.thetome.features.deal.presentation.OnlineProblem
 import ru.nyxsed.thetome.features.deal.presentation.onlineNotice
 import ru.nyxsed.thetome.core.domain.usecase.GenerateQrUseCase
+import ru.nyxsed.thetome.core.domain.usecase.GetActionListUseCase
 import ru.nyxsed.thetome.core.domain.usecase.LoadGameStateUseCase
 import ru.nyxsed.thetome.core.domain.usecase.RoleDistributionUseCase
 import ru.nyxsed.thetome.core.domain.usecase.SaveGameStateUseCase
@@ -30,6 +31,7 @@ class GameViewModel @Inject constructor(
     private val saveGameStateUseCase: SaveGameStateUseCase,
     private val generateQrUseCase: GenerateQrUseCase,
     private val roleDistributionUseCase: RoleDistributionUseCase,
+    private val getActionList: GetActionListUseCase,
     onlineSession: OnlineSession,
     roleCards: RoleCardFactory,
     appSettings: AppSettingsRepository,
@@ -129,8 +131,13 @@ class GameViewModel @Inject constructor(
     fun changeAliveStatus(player: Player) {
         _state.update { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
-                if (currentPlayer.id == player.id) currentPlayer.copy(isAlive = !currentPlayer.isAlive)
-                else currentPlayer
+                if (currentPlayer.id != player.id) return@map currentPlayer
+                val dies = currentPlayer.isAlive
+                currentPlayer.copy(
+                    isAlive = !dies,
+                    deathDay = currentState.currentDay.takeIf { dies },
+                    deathPhase = currentState.currentPhase.takeIf { dies },
+                )
             }
             currentState.copy(players = updatedPlayers)
         }
@@ -195,88 +202,6 @@ class GameViewModel @Inject constructor(
             it.copy(notes = notes)
         }
         saveGameState()
-    }
-
-
-    private fun getRoleActionsForPhase(role: Role, phase: GamePhase): Action? {
-        val actionId = when (phase) {
-            GamePhase.PREPARE -> role.prepareActionId
-            GamePhase.FIRST_NIGHT -> role.firstNightActionId
-            GamePhase.SECOND_NIGHT -> role.secondNightActionId
-            GamePhase.DAY -> role.dayActionId
-        }
-
-        return if (actionId != 0) {
-            Action(
-                role = role,
-                res = actionId
-            )
-        } else {
-            null
-        }
-    }
-
-    private fun getActionList(state: GameState): List<Action> {
-        val chosenRoles = state.chosenRoles
-        val alivePlayers = state.players?.filter { it.isAlive } ?: emptyList()
-        val aliveRoles = alivePlayers.map { it.role }
-        val killedRoles = state.players?.filter { !it.isAlive }?.map { it.role } ?: emptyList()
-
-        val fabledRole = state.fabled?.role
-
-        // Получаем все уникальные роли, которые есть в игре (выбранные + живые)
-        val currentRoles = (chosenRoles.orEmpty() + aliveRoles.orEmpty() + fabledRole)
-            .distinctBy { it?.roleName }
-            .filterNotNull()
-
-        // Разделяем на группы для сортировки
-        val players7ActionPrepare = mutableListOf<Action>()
-        val playersActionPrepare = mutableListOf<Action>()
-        val players7ActionFirstNight = mutableListOf<Action>()
-        val roleActions = mutableListOf<Action>()
-        val endAction = mutableListOf<Action>()
-
-
-        if (state.currentPhase == GamePhase.PREPARE) {
-            playersActionPrepare.add(Action(null, Action.prepareBagId))
-        }
-        // отдельная группа (всегда первое)
-        if (state.currentPhase == GamePhase.PREPARE && (state.players?.size ?: 0) >= 7) {
-            players7ActionPrepare.add(Action(null, Action.prepareBluffsId))
-        }
-
-        if (state.currentPhase == GamePhase.FIRST_NIGHT && (state.players?.size ?: 0) >= 7) {
-            players7ActionFirstNight.add(Action(null, Action.showMinionsId))
-            players7ActionFirstNight.add(Action(null, Action.showDemonId))
-        }
-
-        // Собираем действия
-        currentRoles.forEach { role ->
-            if (!killedRoles.contains(role)) {
-                getRoleActionsForPhase(role, state.currentPhase)?.let { action ->
-                    roleActions.add(action)
-                }
-            }
-        }
-
-        // отдельная группа (всегда последнее)
-        when (state.currentPhase) {
-            GamePhase.FIRST_NIGHT, GamePhase.SECOND_NIGHT -> {
-                endAction.add(Action(null, Action.startDayId))
-            }
-
-            GamePhase.DAY -> {
-                endAction.add(Action(null, Action.startNightId))
-            }
-
-            GamePhase.PREPARE -> {
-                endAction.add(Action(null, Action.startFirstNightId))
-            }
-        }
-
-        val sortedRoleActions = roleActions.sortedBy { it.role?.nightPriority ?: Int.MAX_VALUE }
-
-        return playersActionPrepare + players7ActionPrepare + players7ActionFirstNight + sortedRoleActions + endAction
     }
 
 
@@ -357,7 +282,9 @@ class GameViewModel @Inject constructor(
                 }
 
                 GamePhase.DAY -> {
-                    val prevActions = getActionList(state.copy(currentPhase = GamePhase.SECOND_NIGHT))
+                    val prevActions = getActionList(
+                        state.copy(currentPhase = GamePhase.SECOND_NIGHT, currentDay = state.currentDay - 1)
+                    )
                     _state.update {
                         it.copy(
                             currentPhase = GamePhase.SECOND_NIGHT,
