@@ -983,4 +983,19 @@
     <string name="journal_vote_exile_failed">exile failed</string>
     <string name="journal_vote_not_enough">not enough</string>
     <string name="text_day_timer">Day timer, minutes</string>
+    <string name="game_end_title">Is the game over?</string>
+    <string name="game_end_good">Good wins?</string>
+    <string name="game_end_evil">Evil wins?</string>
+    <string name="game_end_close">Close</string>
+    <string name="game_end_hide">Hide</string>
+    <string name="game_end_saint">The Saint was executed: their team loses.</string>
+    <string name="game_end_demon_dead">There is no living Demon.</string>
+    <string name="game_end_two_alive">Only two players are alive (Travellers do not count).</string>
+    <string name="game_end_mayor">Three players are alive, there is a Mayor and nobody has been executed today. Good wins if the day ends without an execution.</string>
+    <string name="game_end_note_scarlet_woman">The Scarlet Woman may become the Demon.</string>
+    <string name="game_end_note_mastermind">Mastermind: the game goes on for one more day.</string>
+    <string name="game_end_note_imp">If the Imp killed themselves, a Minion becomes the Imp.</string>
+    <string name="game_end_note_evil_twin">Good cannot win while both twins are alive.</string>
+    <string name="game_end_note_zombuul">The Zombuul only seems dead after the first death.</string>
+    <string name="game_end_note_impaired">This player is drunk or poisoned: the ability may not work.</string>
 </resources>

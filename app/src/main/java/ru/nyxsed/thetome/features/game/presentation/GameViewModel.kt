@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.nyxsed.thetome.core.domain.gameend.GameEndReminder
+import ru.nyxsed.thetome.core.domain.gameend.GameEndRules
 import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.domain.online.OnlineSession
 import ru.nyxsed.thetome.core.domain.repository.AppSettingsRepository
@@ -74,6 +76,13 @@ class GameViewModel @Inject constructor(
     val undoEntry: StateFlow<UndoEntry?> = combine(_state, undoHistory.entries) { game, entries ->
         undoHistory.last(game, entries)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    private val _hiddenGameEnd = MutableStateFlow<Set<Pair<Long, GameEndReminder>>>(emptySet())
+
+    /** The signs that the game may be over, without those the storyteller has hidden. */
+    val gameEnd: StateFlow<List<GameEndReminder>> = combine(_state, _hiddenGameEnd) { game, hidden ->
+        GameEndRules.reminders(game).filterNot { game.gameId to it in hidden }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
     private val _voting = MutableStateFlow<VotingDraft?>(null)
 
@@ -263,6 +272,12 @@ class GameViewModel @Inject constructor(
 
     fun resetDayTimer() {
         _timer.value = DayTimer()
+    }
+
+
+    fun hideGameEnd() {
+        val gameId = _state.value.gameId
+        _hiddenGameEnd.update { hidden -> hidden + gameEnd.value.map { gameId to it } }
     }
 
 

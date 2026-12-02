@@ -967,4 +967,19 @@
     <string name="journal_vote_exile_failed">изгнание отклонено</string>
     <string name="journal_vote_not_enough">голосов не хватило</string>
     <string name="text_day_timer">Таймер дня, минуты</string>
+    <string name="game_end_title">Конец игры?</string>
+    <string name="game_end_good">Добро победило?</string>
+    <string name="game_end_evil">Зло победило?</string>
+    <string name="game_end_close">Закрыть</string>
+    <string name="game_end_hide">Скрыть</string>
+    <string name="game_end_saint">Святой казнён: его команда проигрывает.</string>
+    <string name="game_end_demon_dead">Живых Демонов не осталось.</string>
+    <string name="game_end_two_alive">Живых игроков осталось двое (Странники не считаются).</string>
+    <string name="game_end_mayor">Живых трое, среди них Мэр, сегодня никого не казнили. Если день закончится без казни, побеждает добро.</string>
+    <string name="game_end_note_scarlet_woman">Блудница может стать Демоном.</string>
+    <string name="game_end_note_mastermind">Злодей-вдохновитель: игра продолжается ещё один день.</string>
+    <string name="game_end_note_imp">Если Имп убил себя, Импом становится один из Приспешников.</string>
+    <string name="game_end_note_evil_twin">Добро не может победить, пока живы оба близнеца.</string>
+    <string name="game_end_note_zombuul">Зомбул после первой смерти только кажется мёртвым.</string>
+    <string name="game_end_note_impaired">Игрок пьян или отравлен: способность может не действовать.</string>
 </resources>

@@ -22,6 +22,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
 import ru.nyxsed.thetome.core.data.RoleProvider.Djinn
+import ru.nyxsed.thetome.core.domain.gameend.GameEndReminder
 import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.domain.undo.UndoEntry
 import ru.nyxsed.thetome.core.domain.voting.VotingDraft
@@ -62,6 +63,7 @@ fun GameScreen(
         )
     }
     val dayTimer by viewModel.dayTimer.collectAsState()
+    val gameEnd by viewModel.gameEnd.collectAsState()
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
     val isNight = state.currentPhase.isNight
@@ -93,6 +95,8 @@ fun GameScreen(
         onTimerReset = { viewModel.resetDayTimer() },
         voting = voting,
         votingActions = votingActions,
+        gameEnd = gameEnd,
+        onHideGameEnd = { viewModel.hideGameEnd() },
         qrBitmap = qrBitmap,
         onEditGame = onEditGameClicked,
         showStoryteller = showStoryteller,
@@ -139,6 +143,8 @@ fun GameContent(
     onTimerReset: () -> Unit,
     voting: VotingDraft?,
     votingActions: VotingActions,
+    gameEnd: List<GameEndReminder>,
+    onHideGameEnd: () -> Unit,
     qrBitmap: Bitmap?,
     onEditGame: () -> Unit,
     showStoryteller: Boolean,
@@ -169,6 +175,7 @@ fun GameContent(
     val timerSlot: @Composable () -> Unit = {
         DayTimerButton(dayTimer, state.currentPhase, onTimerClick, onTimerReset)
     }
+    val gameEndSlot: @Composable () -> Unit = { GameEndNotice(gameEnd, onHideGameEnd) }
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
@@ -179,6 +186,7 @@ fun GameContent(
         LandscapeLayout(
             state = state,
             timer = timerSlot,
+            gameEndNotice = gameEndSlot,
             voting = voting,
             votingActions = votingActions,
             dialogState = dialogState,
@@ -202,6 +210,7 @@ fun GameContent(
         PortraitLayout(
             state = state,
             timer = timerSlot,
+            gameEndNotice = gameEndSlot,
             voting = voting,
             votingActions = votingActions,
             dialogState = dialogState,
@@ -264,6 +273,7 @@ fun rememberDialogState(): DialogState {
 private fun LandscapeLayout(
     state: GameState,
     timer: @Composable () -> Unit,
+    gameEndNotice: @Composable () -> Unit,
     voting: VotingDraft?,
     votingActions: VotingActions,
     dialogState: DialogState,
@@ -305,6 +315,7 @@ private fun LandscapeLayout(
             UndoSlot(undoEntry, state.currentPhase, onUndo)
             MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs, timer)
             Spacer(Modifier.height(16.dp))
+            gameEndNotice()
             BottomSection(Modifier.weight(1f), state, voting, votingActions, onMoveToPreviousAction, onMoveToNextAction)
         }
     }
@@ -314,6 +325,7 @@ private fun LandscapeLayout(
 private fun PortraitLayout(
     state: GameState,
     timer: @Composable () -> Unit,
+    gameEndNotice: @Composable () -> Unit,
     voting: VotingDraft?,
     votingActions: VotingActions,
     dialogState: DialogState,
@@ -349,6 +361,7 @@ private fun PortraitLayout(
         Spacer(Modifier.height(20.dp))
         MiddleSection(state, dialogState, isLandscape = false, onChangeBluffs, timer)
         Spacer(Modifier.height(8.dp))
+        gameEndNotice()
         BottomSection(Modifier.weight(1f), state, voting, votingActions, onMoveToPreviousAction, onMoveToNextAction)
     }
 }
