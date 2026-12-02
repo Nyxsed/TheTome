@@ -12,6 +12,7 @@ import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.Role
+import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
 
 class GetActionListUseCaseTest {
     private val getActions = GetActionListUseCase()
@@ -63,5 +64,28 @@ class GetActionListUseCaseTest {
         val gone = dead(RoleProvider.Monk, 1, GamePhase.SECOND_NIGHT)
         val alive = Player(id = 1, name = null, role = RoleProvider.Monk)
         assertFalse(night(RoleProvider.Monk, 3, gone, alive)!!.isDead)
+    }
+
+    @Test
+    fun drunkOrPoisonedHolderMarksTheHint() {
+        listOf(TokenProvider.PoisonerPoison, TokenProvider.SailorDrunk).forEach { token ->
+            val monk = Player(id = 0, name = null, role = RoleProvider.Monk, tokens = listOf(token))
+            assertTrue(night(RoleProvider.Monk, 1, monk)!!.isImpaired)
+        }
+    }
+
+    @Test
+    fun soberTokenOutweighsPoison() {
+        val tokens = listOf(TokenProvider.PoisonerPoison, TokenProvider.BaristaSober)
+        val monk = Player(id = 0, name = null, role = RoleProvider.Monk, tokens = tokens)
+        assertFalse(night(RoleProvider.Monk, 1, monk)!!.isImpaired)
+    }
+
+    @Test
+    fun everyoneIsDrunkExceptTheMinstrel() {
+        val tokens = listOf(TokenProvider.MinstrelEveryoneIsDrunk)
+        val minstrel = Player(id = 0, name = null, role = RoleProvider.Minstrel, tokens = tokens)
+        val monk = Player(id = 1, name = null, role = RoleProvider.Monk)
+        assertEquals(setOf(1), GameState(players = listOf(minstrel, monk)).impairedPlayerIds())
     }
 }

@@ -49,6 +49,8 @@ fun CircleItem(
     haveGhostVote: Boolean = true,
     isSelected: Boolean = false,
     badge: String? = null,
+    /** The player is drunk or poisoned. */
+    isImpaired: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -156,6 +158,19 @@ fun CircleItem(
                 contentAlignment = Alignment.Center
             ) {
                 Text(badge, fontSize = fontSize, lineHeight = fontSize, color = Color.White)
+            }
+        }
+
+        if (isImpaired) {
+            val fontSize = with(density) { (size * 0.2f).toSp() }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .size(size * 0.28f)
+                    .background(Color.Red, shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("?", fontSize = fontSize, lineHeight = fontSize, color = Color.White)
             }
         }
     }

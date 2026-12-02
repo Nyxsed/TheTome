@@ -190,6 +190,15 @@ fun Reminder(
                                             fontWeight = FontWeight.Bold,
                                         )
                                     }
+                                    if (action.isImpaired) {
+                                        Text(
+                                            text = stringResource(R.string.text_impaired_hint),
+                                            color = if (currentPhase.isNight) Color.Yellow else Color.Red,
+                                            textAlign = TextAlign.Center,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
                                     Text(
                                         text = text,
                                         color = if (currentPhase in listOf(

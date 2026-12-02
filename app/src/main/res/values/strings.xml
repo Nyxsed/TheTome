@@ -36,6 +36,7 @@
     <string name="text_rename">Rename</string>
     <string name="text_change_role">Change role</string>
     <string name="text_dead">dead</string>
+    <string name="text_impaired_hint">Drunk or poisoned — the information may be false</string>
     <string name="action_day_saint">If the Saint dies by execution, their team loses. Declare that the game is over</string>
     <string name="action_day_klutz">When the Klutz learns that they died, they publicly choose an alive player. Do not prompt them. If that player is evil, good loses</string>
     <string name="text_kill_player">Kill player</string>

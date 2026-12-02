@@ -144,7 +144,6 @@ object DealRules {
                 isAlive = true,
                 deathDay = null,
                 deathPhase = null,
-                isDrunk = false,
                 haveGhostVote = true,
             )
         }

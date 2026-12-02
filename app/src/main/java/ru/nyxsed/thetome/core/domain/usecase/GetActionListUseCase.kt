@@ -6,6 +6,7 @@ import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.deadAbility
+import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
 import javax.inject.Inject
 
 /** The storyteller's hints for the current phase of the game. */
@@ -15,6 +16,8 @@ class GetActionListUseCase @Inject constructor() {
         val phase = state.currentPhase
         val players = state.players.orEmpty()
         val manyPlayers = players.size >= 7
+
+        val impaired = state.impairedPlayerIds()
 
         // all roles of the game: chosen, held by players and the fabled one
         val roles = (state.chosenRoles.orEmpty() + players.map { it.role } + state.fabled?.role)
@@ -28,7 +31,14 @@ class GetActionListUseCase @Inject constructor() {
                 it.deadAbility(state.currentDay, phase) == AfterDeath.NEVER
             }
             val actionId = actionId(role, phase)
-            if (silent || actionId == 0) null else Action(role = role, res = actionId, isDead = isDead)
+            // dead holders of a duplicate role do not matter while one is alive
+            val acting = if (isDead) holders else holders.filter { it.isAlive }
+            val isImpaired = acting.any { it.id in impaired }
+            if (silent || actionId == 0) {
+                null
+            } else {
+                Action(role = role, res = actionId, isDead = isDead, isImpaired = isImpaired)
+            }
         }.sortedBy { it.role?.nightPriority }
 
         val startActions = buildList {

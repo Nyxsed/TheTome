@@ -33,6 +33,7 @@
     <string name="text_rename">Переименовать</string>
     <string name="text_change_role">Сменить роль</string>
     <string name="text_dead">мёртв</string>
+    <string name="text_impaired_hint">Пьян или отравлен — информация может быть ложной</string>
     <string name="action_day_saint">Если Святой умирает от казни, его команда проигрывает. Объявите конец игры</string>
     <string name="action_day_klutz">Когда Растяпа узнаёт о своей смерти, он публично выбирает живого игрока. Не напоминайте ему об этом. Если выбранный игрок злой, добро проигрывает</string>
     <string name="text_kill_player">Убить игрока</string>

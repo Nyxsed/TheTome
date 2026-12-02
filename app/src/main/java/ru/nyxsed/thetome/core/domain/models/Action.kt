@@ -11,6 +11,8 @@ data class Action(
     @StringRes val res: Int,
     /** Every player with the role is dead, but the hint still matters. */
     val isDead: Boolean = false,
+    /** A player with the role is drunk or poisoned. */
+    val isImpaired: Boolean = false,
 ) {
     companion object {
         val showDemonId: Int = R.string.action_show_demon

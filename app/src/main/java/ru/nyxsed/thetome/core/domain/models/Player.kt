@@ -9,7 +9,6 @@ data class Player(
     val role : Role?,
     val tokens: List<Token> = emptyList(),
     val isAlive : Boolean = true,
-    val isDrunk : Boolean = false,
     val haveGhostVote: Boolean = true,
     val x: Float? = null,
     val y: Float? = null,

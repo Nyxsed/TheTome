@@ -45,6 +45,8 @@ fun PlayersWheel(
     onPositionChanged: (Player, Float, Float) -> Unit,
     /** Marked players during a vote; null outside it. Nothing can be dragged then. */
     selectedIds: Set<Int>? = null,
+    /** Drunk or poisoned players. */
+    impairedIds: Set<Int> = emptySet(),
     center: @Composable () -> Unit = {},
 ) {
     if (players.isEmpty()) return
@@ -308,6 +310,7 @@ fun PlayersWheel(
                             AfterDeath.NEVER -> null
                         },
                         isSelected = selectedIds?.contains(player.id) == true,
+                        isImpaired = player.id in impairedIds,
                         onClick = { onClick(player) },
                         onLongClick = null
                     )

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.nyxsed.thetome.R
+import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
 import ru.nyxsed.thetome.core.data.RoleProvider.Djinn
 import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.domain.undo.UndoEntry
@@ -470,6 +471,7 @@ private fun PlayersWheelSection(
             onClick = { if (draft == null) dialogState.targetEditPlayer = it else votingActions.onTap(it) },
             // the pair is marked first, then the voters
             selectedIds = draft?.let { if (it.isVoting) it.voters else setOfNotNull(it.nominatorId) },
+            impairedIds = state.impairedPlayerIds(),
             center = { draft?.let { VoteCounter(state, it) } },
             onFabledClick = { dialogState.targetFabledPlayer = it },
             onTokenLongClick = onDeleteToken,
