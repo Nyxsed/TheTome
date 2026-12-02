@@ -55,6 +55,13 @@ android {
         checkReleaseBuilds = false
         abortOnError = false
     }
+
+    // The release APK is named after the app: TheTome.apk instead of app-release.apk
+    applicationVariants.matching { it.buildType.name == "release" }.all {
+        outputs.all {
+            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName = "TheTome.apk"
+        }
+    }
 }
 
 dependencies {
