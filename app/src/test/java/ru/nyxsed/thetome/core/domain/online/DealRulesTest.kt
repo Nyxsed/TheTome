@@ -161,7 +161,7 @@ class DealRulesTest {
         val covered = table.toMutableList().apply { this[2] = DealRules.withCover(this[2], Slayer) }
 
         assertEquals(SeatIssue.MARIONETTE_NOT_NEIGHBOR, DealRules.issue(covered, 2))
-        assertNull(DealRules.issue(SeatSync.swap(covered, 1, 2), 1))
+        assertNull(DealRules.issue(SeatSync.reorder(covered, listOf(0, 2, 1) + (3 until covered.size)), 1))
     }
 
     @Test
@@ -171,6 +171,25 @@ class DealRulesTest {
         val options = DealRules.coverOptions(table, 0, scenery, chosen = listOf(Drunk, Washerwoman, Imp))
 
         assertEquals(listOf(Empath, Monk, Slayer, Virgin), options)
+    }
+
+    @Test
+    fun `a role given by hand drops the marks of a cover`() {
+        val drunk = DealRules.withCover(table(Drunk)[0], Chef)
+
+        val changed = DealRules.withRole(drunk, Monk)
+
+        assertEquals(Monk, changed.role)
+        assertTrue(changed.tokens.isEmpty())
+    }
+
+    @Test
+    fun `roles held by other seats are not offered, a hidden one included`() {
+        val seats = table(Drunk, Imp, null).toMutableList()
+        seats[0] = DealRules.withCover(seats[0], Chef)
+
+        assertEquals(listOf(Monk), DealRules.freeRoles(seats, 2, listOf(Drunk, Imp, Monk)))
+        assertEquals(listOf(Monk, Drunk).toSet(), DealRules.freeRoles(seats, 0, listOf(Drunk, Imp, Monk)).toSet())
     }
 
     @Test

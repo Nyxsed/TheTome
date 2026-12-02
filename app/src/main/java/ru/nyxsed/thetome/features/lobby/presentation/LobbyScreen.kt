@@ -6,13 +6,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,6 +34,9 @@ import ru.nyxsed.thetome.core.domain.models.online.EndReason
 import ru.nyxsed.thetome.core.domain.models.online.LobbyPlayer
 import ru.nyxsed.thetome.core.domain.online.SeatSync.isFree
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
+import ru.nyxsed.thetome.core.presentation.components.dragReorder
+import ru.nyxsed.thetome.core.presentation.components.draggedItem
+import ru.nyxsed.thetome.core.presentation.components.rememberDragReorderState
 import ru.nyxsed.thetome.core.presentation.components.outlinedButtonBorder
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 
@@ -51,7 +53,7 @@ class LobbyActions(
     val onRemoveRoomPlayer: (String) -> Unit,
     val onAddPlayerWithoutPhone: (Int, String) -> Unit,
     val onRemovePlayerWithoutPhone: (Int) -> Unit,
-    val onMoveSeat: (Int, Int) -> Unit,
+    val onReorderSeats: (List<Int>) -> Unit,
 )
 
 @Composable
@@ -73,7 +75,7 @@ fun LobbyScreen(
             onRemoveRoomPlayer = viewModel::removeRoomPlayer,
             onAddPlayerWithoutPhone = viewModel::addPlayerWithoutPhone,
             onRemovePlayerWithoutPhone = viewModel::removePlayerWithoutPhone,
-            onMoveSeat = viewModel::moveSeat,
+            onReorderSeats = viewModel::reorderSeats,
         )
     )
 }
@@ -196,7 +198,17 @@ private fun SeatList(
     var namingSeat by remember { mutableStateOf<Int?>(null) }
     var removing by remember { mutableStateOf<LobbyPlayer?>(null) }
 
-    LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val listState = rememberLazyListState()
+    val reorder = rememberDragReorderState(listState, state.seats.map { "seat-${it.id}" })
+    val seatsByKey = state.seats.associateBy { "seat-${it.id}" }
+
+    LazyColumn(
+        state = listState,
+        modifier = modifier.dragReorder(reorder) { keys ->
+            actions.onReorderSeats(keys.mapNotNull { seatsByKey[it]?.id })
+        },
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         header()
 
         item(key = "count") {
@@ -207,21 +219,21 @@ private fun SeatList(
             }
         }
 
-        itemsIndexed(state.seats, key = { _, seat -> "seat-${seat.id}" }) { index, seat ->
+        itemsIndexed(reorder.keys, key = { _, key -> key }) { index, key ->
+            val seat = seatsByKey[key] ?: return@itemsIndexed
             val player = state.playerAt(seat)
             SeatRow(
+                modifier = Modifier.draggedItem(reorder, key),
                 number = index + 1,
                 seat = seat,
                 player = player,
                 // without a connection nothing is known about who is online now
                 isLive = state.connection == LobbyConnection.CONNECTED,
-                canMoveUp = index > 0,
-                canMoveDown = index < state.seats.lastIndex,
-                onMoveUp = { actions.onMoveSeat(index, index - 1) },
-                onMoveDown = { actions.onMoveSeat(index, index + 1) },
-                onAdd = { namingSeat = index },
+                // the actions address the stored order, which the shown one may be ahead of
+                onAdd = { namingSeat = state.seats.indexOf(seat) },
                 onRemove = {
-                    if (player != null) removing = player else actions.onRemovePlayerWithoutPhone(index)
+                    if (player != null) removing = player
+                    else actions.onRemovePlayerWithoutPhone(state.seats.indexOf(seat))
                 },
             )
         }
@@ -267,18 +279,15 @@ private fun SeatList(
 
 @Composable
 private fun SeatRow(
+    modifier: Modifier,
     number: Int,
     seat: Player,
     player: LobbyPlayer?,
     isLive: Boolean,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
     onAdd: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    SeatCard {
+    SeatCard(modifier) {
         Text("$number", modifier = Modifier.width(24.dp), color = OfflineGray)
         if (seat.remotePlayerId != null) StatusDot(isLive && player?.online == true)
         Column(modifier = Modifier.weight(1f)) {
@@ -298,10 +307,8 @@ private fun SeatRow(
             }
             status?.let { Text(stringResource(it), color = OfflineGray, fontSize = 12.sp) }
         }
-        RowButton(Icons.Default.KeyboardArrowUp, R.string.text_lobby_move_up, canMoveUp, onMoveUp)
-        RowButton(Icons.Default.KeyboardArrowDown, R.string.text_lobby_move_down, canMoveDown, onMoveDown)
         if (seat.isFree) {
-            RowButton(Icons.Default.Add, R.string.text_lobby_add, onClick = onAdd)
+            RowButton(Icons.Default.Edit, R.string.text_lobby_add, onClick = onAdd)
         } else {
             RowButton(Icons.Default.Close, R.string.text_lobby_remove, onClick = onRemove)
         }
@@ -309,11 +316,11 @@ private fun SeatRow(
 }
 
 @Composable
-private fun SeatCard(content: @Composable RowScope.() -> Unit) {
+private fun SeatCard(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
             .padding(start = 12.dp, end = 4.dp)
             .heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -325,14 +332,13 @@ private fun SeatCard(content: @Composable RowScope.() -> Unit) {
 private fun RowButton(
     icon: ImageVector,
     descriptionRes: Int,
-    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(40.dp)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
         Icon(
             imageVector = icon,
             contentDescription = stringResource(descriptionRes),
-            tint = if (enabled) DarkPurple else DarkPurple.copy(alpha = 0.25f),
+            tint = DarkPurple,
         )
     }
 }

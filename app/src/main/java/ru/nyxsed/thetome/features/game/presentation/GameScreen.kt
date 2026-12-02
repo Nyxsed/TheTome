@@ -3,16 +3,15 @@ package ru.nyxsed.thetome.features.game.presentation
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 import android.content.Intent
 import android.graphics.Bitmap
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -24,6 +23,7 @@ import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.presentation.components.BackHandlerInterceptor
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
+import ru.nyxsed.thetome.core.presentation.components.NoticeBanner
 import ru.nyxsed.thetome.features.deal.presentation.OnlineProblem
 import ru.nyxsed.thetome.features.game.presentation.components.*
 
@@ -283,15 +283,14 @@ private fun PortraitLayout(
 @Composable
 private fun OnlineNotice(notice: OnlineProblem?, onClick: () -> Unit) {
     if (notice == null) return
-    Text(
+    NoticeBanner(
         text = stringResource(notice.text),
+        color = notice.color,
+        icon = if (notice.isInfo) Icons.Default.Info else Icons.Default.Warning,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        color = Color.White,
-        textAlign = TextAlign.Center,
-        style = LocalTextStyle.current.copy(background = notice.color),
+        onClick = onClick,
     )
 }
 

@@ -54,13 +54,9 @@ object SeatSync {
     /** For a new room: ids of the old one mean nothing there, names stay in their seats. */
     fun unlinkAll(seats: List<Player>): List<Player> = seats.map { it.copy(remotePlayerId = null) }
 
-    fun swap(seats: List<Player>, first: Int, second: Int): List<Player> {
-        if (first !in seats.indices || second !in seats.indices) return seats
-        return seats.toMutableList().apply {
-            this[first] = seats[second]
-            this[second] = seats[first]
-        }
-    }
+    /** Seats in the order of [ids]; a seat that is not listed goes after them. */
+    fun reorder(seats: List<Player>, ids: List<Int>): List<Player> =
+        seats.sortedBy { seat -> ids.indexOf(seat.id).takeIf { it >= 0 } ?: ids.size }
 
     /**
      * Seats for a new online game of [count] players. People of the previous online game keep

@@ -860,8 +860,6 @@
     <string name="text_lobby_unseated">No seat for them. Add seats in the game settings or remove them:</string>
     <string name="text_lobby_add_manual">Player without a phone</string>
     <string name="text_lobby_remove_question">Remove %1$s?</string>
-    <string name="text_lobby_move_up">Move up</string>
-    <string name="text_lobby_move_down">Move down</string>
     <string name="text_lobby_add">Add a player</string>
     <string name="text_lobby_remove">Remove the player</string>
     <string name="text_lobby_qr">QR code to join the room</string>
@@ -881,7 +879,7 @@
     <string name="text_lobby_to_roles">Roles</string>
     <string name="text_deal_title">Roles</string>
     <string name="text_deal_random">Deal randomly</string>
-    <string name="text_deal_manual">Assign manually</string>
+    <string name="text_deal_hint">Tap a player to assign a role. Hold and drag to change places</string>
     <string name="text_deal_send">Send the roles</string>
     <string name="text_deal_send_changes">Send the changes</string>
     <string name="text_deal_new_game">New game in this room</string>

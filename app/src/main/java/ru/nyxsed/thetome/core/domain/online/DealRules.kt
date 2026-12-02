@@ -80,6 +80,27 @@ object DealRules {
         }
     }
 
+    /** Gives the seat another role by hand. The marks of a covered role leave with the old one. */
+    fun withRole(seat: Player, role: Role?): Player {
+        val coverTokens = coveredRoles.map { it.second }.toSet()
+        val tokens = if (hiddenRole(seat) != null) seat.tokens.filterNot { it in coverTokens } else seat.tokens
+        return seat.copy(role = role, tokens = tokens, shownRole = null)
+    }
+
+    /**
+     * Chosen roles for the seat: those nobody else holds, one copy for every holder. A covered
+     * seat holds the role that hides there, not the Townsfolk shown.
+     */
+    fun freeRoles(seats: List<Player>, index: Int, chosen: List<Role>): List<Role> {
+        val free = chosen.toMutableList()
+        seats.filterIndexed { i, _ -> i != index }.forEach { seat ->
+            val held = hiddenRole(seat) ?: seat.role ?: return@forEach
+            val taken = free.indexOfFirst { it.isSame(held) }
+            if (taken >= 0) free.removeAt(taken)
+        }
+        return free.sortedWith(compareBy({ it.type }, { it.roleName }))
+    }
+
     /** Townsfolk the Drunk or the Marionette of this seat may believe to be. */
     fun coverOptions(seats: List<Player>, index: Int, scenery: List<Role>, chosen: List<Role>): List<Role> {
         val taken = seats.filterIndexed { i, _ -> i != index }.mapNotNull { it.role }

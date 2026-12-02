@@ -12,7 +12,12 @@ import ru.nyxsed.thetome.core.domain.online.RoundPlan
 import ru.nyxsed.thetome.core.domain.online.SessionState
 
 /** A problem with the online side of the game that the host should know about. */
-data class OnlineProblem(@StringRes val text: Int, val color: Color)
+data class OnlineProblem(
+    @StringRes val text: Int,
+    val color: Color,
+    /** Nothing is wrong, the host is only told what can be done. */
+    val isInfo: Boolean = false,
+)
 
 private val ProblemRed = Color(0xFF8C1C13)
 private val WaitingOrange = Color(0xFF8A5A00)
@@ -40,7 +45,7 @@ fun onlineNotice(seats: List<Player>, online: SessionState, cardOf: (Role) -> Ro
     val plan = RoundPlan(seats, online.players, online.outbox.round, cardOf)
     return when {
         !plan.canSend || !plan.hasUnsentChanges -> null
-        online.outbox.round == null -> OnlineProblem(R.string.text_online_ready, ReadyPurple)
+        online.outbox.round == null -> OnlineProblem(R.string.text_online_ready, ReadyPurple, isInfo = true)
         else -> OnlineProblem(R.string.text_deal_has_changes, WaitingOrange)
     }
 }

@@ -2,14 +2,20 @@ package ru.nyxsed.thetome.features.deal.presentation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,6 +31,10 @@ import ru.nyxsed.thetome.core.domain.online.Delivery
 import ru.nyxsed.thetome.core.domain.online.RoundPlan
 import ru.nyxsed.thetome.core.domain.online.SeatIssue
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
+import ru.nyxsed.thetome.core.presentation.components.NoticeBanner
+import ru.nyxsed.thetome.core.presentation.components.dragReorder
+import ru.nyxsed.thetome.core.presentation.components.draggedItem
+import ru.nyxsed.thetome.core.presentation.components.rememberDragReorderState
 import ru.nyxsed.thetome.features.game.presentation.components.RolePickerDialog
 import ru.nyxsed.thetome.core.presentation.components.outlinedButtonBorder
 import ru.nyxsed.thetome.ui.theme.DarkPurple
@@ -38,7 +48,7 @@ private val Orange = Color(0xFF8A5A00)
 @Composable
 fun DealScreen(
     viewModel: DealViewModel = hiltViewModel(),
-    onAssignManually: () -> Unit,
+    onToGame: () -> Unit,
     onNewGame: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
@@ -46,7 +56,9 @@ fun DealScreen(
     DealContent(
         state = state,
         onDeal = viewModel::dealRandomly,
-        onAssignManually = onAssignManually,
+        onToGame = onToGame,
+        onChangeRole = viewModel::changeRole,
+        onReorderSeats = viewModel::reorderSeats,
         onChooseCover = viewModel::chooseCover,
         onChooseDemon = viewModel::chooseDemon,
         onSend = viewModel::send,
@@ -60,7 +72,9 @@ private enum class Question { REDEAL, SEND_INCOMPLETE, NEW_GAME }
 fun DealContent(
     state: DealState,
     onDeal: () -> Unit,
-    onAssignManually: () -> Unit,
+    onToGame: () -> Unit,
+    onChangeRole: (Int, Role?) -> Unit,
+    onReorderSeats: (List<Int>) -> Unit,
     onChooseCover: (Int, Role) -> Unit,
     onChooseDemon: (Int, Role) -> Unit,
     onSend: () -> Unit,
@@ -71,6 +85,11 @@ fun DealContent(
     var question by remember { mutableStateOf<Question?>(null) }
     /** The seat whose shown role is being picked. */
     var picking by remember { mutableStateOf<Int?>(null) }
+    /** The seat whose role is being assigned by hand. */
+    var assigning by remember { mutableStateOf<Int?>(null) }
+    val listState = rememberLazyListState()
+    val reorder = rememberDragReorderState(listState, state.seats.map { "seat-${it.id}" })
+    val seatsByKey = state.seats.associateBy { "seat-${it.id}" }
     val plan = state.plan ?: return
 
     Column(
@@ -81,23 +100,30 @@ fun DealContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxWidth().dragReorder(reorder) { keys ->
+                onReorderSeats(keys.mapNotNull { seatsByKey[it]?.id })
+            },
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             item(key = "header") {
                 Header(
                     state = state,
                     onDeal = { if (state.hasRoles) question = Question.REDEAL else onDeal() },
-                    onAssignManually = onAssignManually,
                 )
             }
-            itemsIndexed(state.seats, key = { _, seat -> "seat-${seat.id}" }) { index, seat ->
+            itemsIndexed(reorder.keys, key = { _, key -> key }) { index, key ->
+                val seat = seatsByKey[key] ?: return@itemsIndexed
+                // the stored place, which the shown one may be ahead of while dragging
+                val stored = state.seats.indexOf(seat)
                 SeatRole(
+                    modifier = Modifier.draggedItem(reorder, key),
                     number = index + 1,
                     seat = seat,
-                    issue = DealRules.issue(state.seats, index),
+                    issue = DealRules.issue(state.seats, stored),
                     delivery = plan.delivery(seat),
-                    onPick = { picking = index },
+                    onClick = { assigning = stored },
+                    onPick = { picking = stored },
                 )
             }
         }
@@ -128,6 +154,14 @@ fun DealContent(
                 color = Color.White,
                 fontSize = 16.sp,
             )
+        }
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(52.dp),
+            onClick = onToGame,
+            border = outlinedButtonBorder(),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
+        ) {
+            Text(stringResource(R.string.text_lobby_to_game), fontSize = 16.sp)
         }
         TextButton(onClick = { question = Question.NEW_GAME }) {
             Text(stringResource(R.string.text_deal_new_game), color = DarkPurple)
@@ -167,6 +201,19 @@ fun DealContent(
         )
     }
 
+    assigning?.let { index ->
+        if (index !in state.seats.indices) return@let
+        RolePickerDialog(
+            availableRoles = DealRules.freeRoles(state.seats, index, state.game.chosenRoles.orEmpty()),
+            sceneryRoles = state.game.scenery?.roles,
+            onSelectRole = { role ->
+                onChangeRole(index, role)
+                assigning = null
+            },
+            onDismiss = { assigning = null },
+        )
+    }
+
     picking?.let { index ->
         val seat = state.seats.getOrNull(index) ?: return@let
         val scenery = state.game.scenery?.roles.orEmpty()
@@ -202,16 +249,15 @@ private fun incompleteText(plan: RoundPlan): String {
 }
 
 @Composable
-private fun Header(state: DealState, onDeal: () -> Unit, onAssignManually: () -> Unit) {
+private fun Header(state: DealState, onDeal: () -> Unit) {
     val plan = state.plan ?: return
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.text_deal_title), color = Color.Black, fontSize = 24.sp)
 
-        val problem = state.online.problem()
-        if (problem != null) {
-            Text(stringResource(problem.text), color = problem.color, textAlign = TextAlign.Center)
-        }
+        Spacer(Modifier.height(16.dp))
+        ConnectionBanner(state.online.problem())
+        Spacer(Modifier.height(8.dp))
 
         val deliveries = state.seats.map(plan::delivery)
         val summary = when {
@@ -226,24 +272,14 @@ private fun Header(state: DealState, onDeal: () -> Unit, onAssignManually: () ->
         Text(summary, color = Color.Black, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                modifier = Modifier.weight(1f),
-                enabled = state.canDeal,
-                onClick = onDeal,
-                colors = ButtonDefaults.buttonColors()
-                    .copy(containerColor = DarkPurple, disabledContainerColor = DarkPurple.copy(alpha = 0.4f))
-            ) {
-                Text(stringResource(R.string.text_deal_random), color = Color.White, textAlign = TextAlign.Center)
-            }
-            OutlinedButton(
-                modifier = Modifier.weight(1f),
-                onClick = onAssignManually,
-                border = outlinedButtonBorder(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
-            ) {
-                Text(stringResource(R.string.text_deal_manual), textAlign = TextAlign.Center)
-            }
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = state.canDeal,
+            onClick = onDeal,
+            colors = ButtonDefaults.buttonColors()
+                .copy(containerColor = DarkPurple, disabledContainerColor = DarkPurple.copy(alpha = 0.4f))
+        ) {
+            Text(stringResource(R.string.text_deal_random), color = Color.White, textAlign = TextAlign.Center)
         }
         if (!state.canDeal) {
             Text(
@@ -253,19 +289,47 @@ private fun Header(state: DealState, onDeal: () -> Unit, onAssignManually: () ->
                 textAlign = TextAlign.Center,
             )
         }
+        Text(
+            stringResource(R.string.text_deal_hint),
+            color = Gray,
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.height(8.dp))
     }
 }
 
+/** Always takes its place, so that nothing moves when the connection is lost or comes back. */
 @Composable
-private fun SeatRole(number: Int, seat: Player, issue: SeatIssue?, delivery: Delivery, onPick: () -> Unit) {
+private fun ConnectionBanner(problem: OnlineProblem?) {
+    NoticeBanner(
+        text = stringResource(problem?.text ?: R.string.text_lobby_connected),
+        color = problem?.color ?: Green,
+        icon = if (problem == null) Icons.Default.CheckCircle else Icons.Default.Warning,
+        filled = problem != null,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    )
+}
+
+@Composable
+private fun SeatRole(
+    modifier: Modifier,
+    number: Int,
+    seat: Player,
+    issue: SeatIssue?,
+    delivery: Delivery,
+    onClick: () -> Unit,
+    onPick: () -> Unit,
+) {
     val hidden = DealRules.hiddenRole(seat)
     val canPick = hidden != null || DealRules.isLunatic(seat) || issue == SeatIssue.NEEDS_COVER
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.85f))
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

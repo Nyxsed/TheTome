@@ -132,8 +132,8 @@ class LobbyViewModel @Inject constructor(
         viewModelScope.launch { renameSeat(seatIndex, null) }
     }
 
-    fun moveSeat(from: Int, to: Int) {
-        viewModelScope.launch { updateSeats { SeatSync.swap(it, from, to) } }
+    fun reorderSeats(ids: List<Int>) {
+        viewModelScope.launch { updateSeats { SeatSync.reorder(it, ids) } }
     }
 
     fun closeRoom(onClosed: () -> Unit) {

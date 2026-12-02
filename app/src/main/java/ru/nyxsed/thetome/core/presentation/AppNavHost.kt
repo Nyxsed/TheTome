@@ -88,7 +88,7 @@ fun AppNavHost(
             }
             composable("roles") {
                 DealScreen(
-                    onAssignManually = openGame,
+                    onToGame = openGame,
                     onNewGame = { navController.navigate("settings") }
                 )
             }

@@ -91,11 +91,11 @@ class SeatSyncTest {
     }
 
     @Test
-    fun `swap moves whole seats and ignores a wrong index`() {
+    fun `reorder moves whole seats into the given order`() {
         val seats = listOf(seat(0, "Anna", "a"), seat(1, "Vera"))
 
-        assertEquals(listOf("Vera" to null, "Anna" to "a"), SeatSync.swap(seats, 0, 1).view())
-        assertEquals(seats, SeatSync.swap(seats, 0, 2))
+        assertEquals(listOf("Vera" to null, "Anna" to "a"), SeatSync.reorder(seats, listOf(seats[1].id, seats[0].id)).view())
+        assertEquals(seats, SeatSync.reorder(seats, emptyList()))
     }
 
     @Test

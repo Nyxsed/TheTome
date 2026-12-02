@@ -844,8 +844,6 @@
     <string name="text_lobby_unseated">Им не хватило места. Добавьте мест в настройках игры или удалите их:</string>
     <string name="text_lobby_add_manual">Игрок без телефона</string>
     <string name="text_lobby_remove_question">Удалить игрока %1$s?</string>
-    <string name="text_lobby_move_up">Переместить выше</string>
-    <string name="text_lobby_move_down">Переместить ниже</string>
     <string name="text_lobby_add">Добавить игрока</string>
     <string name="text_lobby_remove">Удалить игрока</string>
     <string name="text_lobby_qr">QR-код для входа в комнату</string>
@@ -865,7 +863,7 @@
     <string name="text_lobby_to_roles">Раздача ролей</string>
     <string name="text_deal_title">Раздача</string>
     <string name="text_deal_random">Распределить случайно</string>
-    <string name="text_deal_manual">Назначить вручную</string>
+    <string name="text_deal_hint">Нажмите на игрока, чтобы назначить роль. Удерживайте и перетащите, чтобы поменять местами</string>
     <string name="text_deal_send">Отправить роли</string>
     <string name="text_deal_send_changes">Отправить изменения</string>
     <string name="text_deal_new_game">Новая игра в этой комнате</string>

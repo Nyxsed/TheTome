@@ -12,12 +12,15 @@ import kotlinx.coroutines.launch
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.Role
+import ru.nyxsed.thetome.core.domain.models.RoleType
 import ru.nyxsed.thetome.core.domain.online.DealRules
 import ru.nyxsed.thetome.core.domain.online.OnlineSession
 import ru.nyxsed.thetome.core.domain.online.RoundPlan
+import ru.nyxsed.thetome.core.domain.online.SeatSync
 import ru.nyxsed.thetome.core.domain.online.SessionState
 import ru.nyxsed.thetome.core.domain.repository.GameStateRepository
 import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
+import ru.nyxsed.thetome.core.domain.usecase.RoleDistributionUseCase
 import javax.inject.Inject
 
 data class DealState(
@@ -38,6 +41,7 @@ class DealViewModel @Inject constructor(
     private val games: GameStateRepository,
     private val session: OnlineSession,
     private val cards: RoleCardFactory,
+    private val roleDistribution: RoleDistributionUseCase,
 ) : ViewModel() {
 
     val state = combine(
@@ -67,6 +71,26 @@ class DealViewModel @Inject constructor(
                     demonBluffs = emptyList(),
                 )
             }
+        }
+    }
+
+    fun changeRole(seatIndex: Int, role: Role?) {
+        viewModelScope.launch {
+            games.updateGameState { game ->
+                val seats = game.players.orEmpty().mapIndexed { index, seat ->
+                    if (index == seatIndex) DealRules.withRole(seat, role) else seat
+                }
+                game.copy(
+                    players = seats,
+                    roleDistribution = roleDistribution(seats.count { it.role?.type != RoleType.TRAVELLER }),
+                )
+            }
+        }
+    }
+
+    fun reorderSeats(ids: List<Int>) {
+        viewModelScope.launch {
+            games.updateGameState { it.copy(players = SeatSync.reorder(it.players.orEmpty(), ids)) }
         }
     }
 
