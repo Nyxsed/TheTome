@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,6 +23,8 @@ import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.data.RoleProvider.Djinn
 import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.domain.undo.UndoEntry
+import ru.nyxsed.thetome.core.domain.voting.VotingDraft
+import ru.nyxsed.thetome.core.domain.voting.VotingRules
 import ru.nyxsed.thetome.core.presentation.components.BackHandlerInterceptor
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
@@ -44,6 +48,19 @@ fun GameScreen(
     val onlineNotice by viewModel.onlineNotice.collectAsState()
     val showStoryteller by viewModel.showStoryteller.collectAsState()
     val undoEntry by viewModel.undoEntry.collectAsState()
+    val voting by viewModel.voting.collectAsState()
+    val votingActions = remember(viewModel) {
+        VotingActions(
+            onStart = { viewModel.startVoting() },
+            onCancel = { viewModel.cancelVoting() },
+            onTap = { viewModel.tapVoter(it) },
+            onAdjust = { viewModel.adjustVotes(it) },
+            onFinish = { viewModel.finishVoting() },
+            onExecute = { viewModel.execute(it) },
+            onExecuteAndEndDay = { viewModel.executeAndEndDay(it) },
+        )
+    }
+    val dayTimer by viewModel.dayTimer.collectAsState()
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
     val isNight = state.currentPhase.isNight
@@ -70,6 +87,11 @@ fun GameScreen(
 
     GameContent(
         state = state,
+        dayTimer = dayTimer,
+        onTimerClick = { viewModel.toggleDayTimer() },
+        onTimerReset = { viewModel.resetDayTimer() },
+        voting = voting,
+        votingActions = votingActions,
         qrBitmap = qrBitmap,
         onEditGame = onEditGameClicked,
         showStoryteller = showStoryteller,
@@ -98,9 +120,24 @@ fun GameScreen(
     )
 }
 
+class VotingActions(
+    val onStart: () -> Unit,
+    val onCancel: () -> Unit,
+    val onTap: (Player) -> Unit,
+    val onAdjust: (Int) -> Unit,
+    val onFinish: () -> Unit,
+    val onExecute: (Nomination) -> Unit,
+    val onExecuteAndEndDay: (Nomination) -> Unit,
+)
+
 @Composable
 fun GameContent(
     state: GameState,
+    dayTimer: DayTimerUi,
+    onTimerClick: () -> Unit,
+    onTimerReset: () -> Unit,
+    voting: VotingDraft?,
+    votingActions: VotingActions,
     qrBitmap: Bitmap?,
     onEditGame: () -> Unit,
     showStoryteller: Boolean,
@@ -128,6 +165,9 @@ fun GameContent(
     onPositionModeChanged: () -> Unit,
 ) {
     val dialogState = rememberDialogState()
+    val timerSlot: @Composable () -> Unit = {
+        DayTimerButton(dayTimer, state.currentPhase, onTimerClick, onTimerReset)
+    }
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
@@ -137,6 +177,9 @@ fun GameContent(
     if (isLandscape) {
         LandscapeLayout(
             state = state,
+            timer = timerSlot,
+            voting = voting,
+            votingActions = votingActions,
             dialogState = dialogState,
             showStoryteller = showStoryteller,
             onCard = onCard,
@@ -157,6 +200,9 @@ fun GameContent(
     } else {
         PortraitLayout(
             state = state,
+            timer = timerSlot,
+            voting = voting,
+            votingActions = votingActions,
             dialogState = dialogState,
             showStoryteller = showStoryteller,
             onCard = onCard,
@@ -216,6 +262,9 @@ fun rememberDialogState(): DialogState {
 @Composable
 private fun LandscapeLayout(
     state: GameState,
+    timer: @Composable () -> Unit,
+    voting: VotingDraft?,
+    votingActions: VotingActions,
     dialogState: DialogState,
     showStoryteller: Boolean,
     onCard: (Int, List<Role?>?) -> Unit,
@@ -241,7 +290,7 @@ private fun LandscapeLayout(
                 .padding(8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            PlayersWheelSection(state, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
+            PlayersWheelSection(state, voting, votingActions, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
         }
 
         Column(
@@ -253,9 +302,9 @@ private fun LandscapeLayout(
             TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby, onJournal)
             OnlineNotice(onlineNotice, onRoles)
             UndoSlot(undoEntry, state.currentPhase, onUndo)
-            MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs)
+            MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs, timer)
             Spacer(Modifier.height(16.dp))
-            ReminderSection(modifier = Modifier.weight(1f), state, onMoveToPreviousAction, onMoveToNextAction)
+            BottomSection(Modifier.weight(1f), state, voting, votingActions, onMoveToPreviousAction, onMoveToNextAction)
         }
     }
 }
@@ -263,6 +312,9 @@ private fun LandscapeLayout(
 @Composable
 private fun PortraitLayout(
     state: GameState,
+    timer: @Composable () -> Unit,
+    voting: VotingDraft?,
+    votingActions: VotingActions,
     dialogState: DialogState,
     showStoryteller: Boolean,
     onCard: (Int, List<Role?>?) -> Unit,
@@ -292,11 +344,11 @@ private fun PortraitLayout(
         TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby, onJournal)
         OnlineNotice(onlineNotice, onRoles)
         UndoSlot(undoEntry, state.currentPhase, onUndo)
-        PlayersWheelSection(state, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
+        PlayersWheelSection(state, voting, votingActions, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
         Spacer(Modifier.height(20.dp))
-        MiddleSection(state, dialogState, isLandscape = false, onChangeBluffs)
+        MiddleSection(state, dialogState, isLandscape = false, onChangeBluffs, timer)
         Spacer(Modifier.height(8.dp))
-        ReminderSection(modifier = Modifier.weight(1f), state, onMoveToPreviousAction, onMoveToNextAction)
+        BottomSection(Modifier.weight(1f), state, voting, votingActions, onMoveToPreviousAction, onMoveToNextAction)
     }
 }
 
@@ -395,12 +447,15 @@ private fun rememberMenuItems(
 @Composable
 private fun PlayersWheelSection(
     state: GameState,
+    voting: VotingDraft?,
+    votingActions: VotingActions,
     dialogState: DialogState,
     showStoryteller: Boolean,
     onReorderPlayers: (List<Player>) -> Unit,
     onDeleteToken: (Player, Int) -> Unit,
     onPositionChanged: (Player, Float, Float) -> Unit,
 ) {
+    val draft = voting?.takeIf { state.currentPhase == GamePhase.DAY }
     if (!state.players.isNullOrEmpty()) {
         PlayersWheel(
             modifier = Modifier
@@ -412,7 +467,10 @@ private fun PlayersWheelSection(
             fabledEnabled = showStoryteller,
             fabled = state.fabled,
             freePositionMode = state.freePosition,
-            onClick = { dialogState.targetEditPlayer = it },
+            onClick = { if (draft == null) dialogState.targetEditPlayer = it else votingActions.onTap(it) },
+            // the pair is marked first, then the voters
+            selectedIds = draft?.let { if (it.isVoting) it.voters else setOfNotNull(it.nominatorId) },
+            center = { draft?.let { VoteCounter(state, it) } },
             onFabledClick = { dialogState.targetFabledPlayer = it },
             onTokenLongClick = onDeleteToken,
             onOrderChanged = onReorderPlayers,
@@ -427,35 +485,100 @@ private fun MiddleSection(
     dialogState: DialogState,
     isLandscape: Boolean,
     onChangeBluffs: (List<Role?>) -> Unit,
+    timer: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
-        if (state.players?.size!! > 6) {
-            DemonBluff(
-                demonBluffRoles = state.demonBluffs,
-                availableRoles = state.availableBluffRoles,
-                onChangeBluffs = onChangeBluffs,
-            )
-            if (isLandscape) Spacer(Modifier.width(8.dp))
-        }
+    val hasBluffs = state.players?.size!! > 6
+    val hasJinxes = state.jinxes.isNotEmpty()
 
-        if (state.jinxes.isNotEmpty()) {
-            CircleItem(
-                itemType = ItemType.PLAYER_CIRCLE,
-                size = 40.dp,
-                centerIcon = Djinn.iconRes,
-                onClick = { dialogState.isJinxesDialogRaised = true },
-            )
-        }
+    // a narrow screen shrinks the whole row, so the text never wraps and the row keeps its height
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val needed = 220.dp + (if (hasBluffs) 140.dp else 0.dp) + (if (hasJinxes) 44.dp else 0.dp)
+        val density = LocalDensity.current
+        val scale = (maxWidth / needed).coerceAtMost(1f)
 
-        KillParticipation(
-            roleDistribution = state.roleDistribution,
-            players = state.players,
-            dayNumber = state.currentDay,
-            currentPhase = state.currentPhase,
+        CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                if (hasBluffs) {
+                    DemonBluff(
+                        demonBluffRoles = state.demonBluffs,
+                        availableRoles = state.availableBluffRoles,
+                        onChangeBluffs = onChangeBluffs,
+                    )
+                    if (isLandscape) Spacer(Modifier.width(8.dp))
+                }
+
+                if (hasJinxes) {
+                    CircleItem(
+                        itemType = ItemType.PLAYER_CIRCLE,
+                        size = 40.dp,
+                        centerIcon = Djinn.iconRes,
+                        onClick = { dialogState.isJinxesDialogRaised = true },
+                    )
+                }
+
+                KillParticipation(
+                    roleDistribution = state.roleDistribution,
+                    players = state.players,
+                    dayNumber = state.currentDay,
+                    currentPhase = state.currentPhase,
+                )
+
+                timer()
+            }
+        }
+    }
+}
+
+/** The hints, with the day's votes above them; the voting panel replaces both during a vote. */
+@Composable
+private fun BottomSection(
+    modifier: Modifier,
+    state: GameState,
+    voting: VotingDraft?,
+    votingActions: VotingActions,
+    onMoveToPreviousAction: () -> Unit,
+    onMoveToNextAction: () -> Unit,
+) {
+    var askExecution by remember { mutableStateOf(false) }
+    val block = VotingRules.onBlock(state)
+    val isDay = state.currentPhase == GamePhase.DAY
+
+    if (voting != null && isDay) {
+        VotingPanel(modifier, state, voting, votingActions.onAdjust, votingActions.onFinish, votingActions.onCancel)
+        return
+    }
+
+    Column(modifier = modifier) {
+        if (isDay) DayVotingBar(state, votingActions.onStart, votingActions.onExecute)
+        ReminderSection(
+            modifier = Modifier.weight(1f),
+            state = state,
+            onMoveToPreviousAction = onMoveToPreviousAction,
+            onMoveToNextAction = {
+                // the last hint of the day leads to the night
+                if (isDay && block != null && state.actionIndex >= state.actions.lastIndex) askExecution = true
+                else onMoveToNextAction()
+            },
+        )
+    }
+
+    if (askExecution && block != null) {
+        ExecutionDialog(
+            game = state,
+            nomination = block,
+            onExecute = {
+                askExecution = false
+                votingActions.onExecuteAndEndDay(block)
+            },
+            onSkip = {
+                askExecution = false
+                onMoveToNextAction()
+            },
+            onDismiss = { askExecution = false },
         )
     }
 }

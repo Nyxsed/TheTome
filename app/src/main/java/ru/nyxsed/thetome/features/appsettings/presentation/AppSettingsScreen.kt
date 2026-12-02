@@ -14,11 +14,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.online.ServerAddress
+import ru.nyxsed.thetome.core.domain.timer.DayTimer
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
 import ru.nyxsed.thetome.features.game.presentation.components.PlainIconButton
 import ru.nyxsed.thetome.ui.theme.DarkPurple
@@ -30,6 +32,7 @@ fun AppSettingsScreen(
 ) {
     val showStoryteller by viewModel.showStoryteller.collectAsState()
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
+    val dayTimerMinutes by viewModel.dayTimerMinutes.collectAsState()
     val serverUrl by viewModel.serverUrl.collectAsState()
     val uriHandler = LocalUriHandler.current
     val wikiUrl = stringResource(R.string.url_wiki)
@@ -77,6 +80,7 @@ fun AppSettingsScreen(
 
             SettingSwitch(R.string.text_show_storyteller, showStoryteller, viewModel::setShowStoryteller)
             SettingSwitch(R.string.text_keep_screen_on, keepScreenOn, viewModel::setKeepScreenOn)
+            DayTimerSetting(dayTimerMinutes, viewModel::setDayTimerMinutes)
 
             SectionTitle(R.string.text_online_game)
             ServerAddressField(serverUrl, viewModel::changeServerUrl)
@@ -121,6 +125,39 @@ private fun SettingSwitch(textRes: Int, checked: Boolean, onCheckedChange: (Bool
                 uncheckedTrackColor = Color.Gray.copy(alpha = 0.5f)
             )
         )
+    }
+}
+
+@Composable
+private fun DayTimerSetting(minutes: Int, onChange: (Int) -> Unit) {
+    val colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.text_day_timer),
+            fontSize = 16.sp,
+            color = Color.Black,
+            modifier = Modifier.weight(1f)
+        )
+        OutlinedButton(
+            onClick = { onChange(minutes - 1) },
+            enabled = minutes > DayTimer.MINUTES.first,
+            colors = colors,
+        ) { Text("−") }
+        Text(
+            text = minutes.toString(),
+            fontSize = 18.sp,
+            color = Color.Black,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.width(32.dp)
+        )
+        OutlinedButton(
+            onClick = { onChange(minutes + 1) },
+            enabled = minutes < DayTimer.MINUTES.last,
+            colors = colors,
+        ) { Text("+") }
     }
 }
 

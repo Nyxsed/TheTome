@@ -14,6 +14,8 @@ enum class JournalEvent {
     PLAYER_ADDED,
     PLAYER_REMOVED,
     BLUFFS,
+    NOMINATION,
+    EXECUTION,
 }
 
 /** Whom an entry is about, as they were at the moment of the event. */
@@ -49,4 +51,11 @@ data class JournalEntry(
     /** Demon bluffs before and after [JournalEvent.BLUFFS]. */
     val oldBluffs: List<Role?> = emptyList(),
     val newBluffs: List<Role?> = emptyList(),
+    /** The nominee of [JournalEvent.NOMINATION], whose [subject] is the nominator. */
+    val target: JournalSubject? = null,
+    val nominationId: Int? = null,
+    val votes: Int = 0,
+    val required: Int = 0,
+    val outcome: VoteOutcome? = null,
+    val isExile: Boolean = false,
 )

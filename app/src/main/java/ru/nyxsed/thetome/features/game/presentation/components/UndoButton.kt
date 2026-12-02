@@ -51,4 +51,6 @@ private val UndoAction.titleRes: Int
         UndoAction.BLUFFS -> R.string.undo_bluffs
         UndoAction.REORDER -> R.string.undo_reorder
         UndoAction.MOVE -> R.string.undo_move
+        UndoAction.NOMINATION -> R.string.undo_nomination
+        UndoAction.EXECUTION -> R.string.undo_execution
     }

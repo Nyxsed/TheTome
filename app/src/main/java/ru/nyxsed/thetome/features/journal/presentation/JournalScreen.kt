@@ -21,6 +21,7 @@ import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.JournalEntry
 import ru.nyxsed.thetome.core.domain.models.JournalEvent
 import ru.nyxsed.thetome.core.domain.models.JournalSubject
+import ru.nyxsed.thetome.core.domain.models.VoteOutcome
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
 import ru.nyxsed.thetome.features.game.presentation.components.PlainIconButton
 import ru.nyxsed.thetome.ui.theme.DarkPurple
@@ -117,7 +118,12 @@ private fun line(entry: JournalEntry): String {
         val none = stringResource(R.string.journal_none)
         return stringResource(R.string.journal_bluffs, names.ifEmpty { none })
     }
+    if (entry.event == JournalEvent.NOMINATION) return nominationLine(entry)
     val subject = entry.subject ?: return ""
+    if (entry.event == JournalEvent.EXECUTION) {
+        val text = if (entry.isExile) R.string.journal_exiled else R.string.journal_executed
+        return stringResource(text, who(subject, withRole = true))
+    }
     // after a role change the role is in the text itself
     val who = who(subject, withRole = entry.event != JournalEvent.ROLE)
     val token = entry.token?.let { stringResource(it.nameResId) }.orEmpty()
@@ -137,10 +143,27 @@ private fun line(entry: JournalEntry): String {
         JournalEvent.TOKEN_REMOVED -> stringResource(R.string.journal_token_removed, token)
         JournalEvent.PLAYER_ADDED -> stringResource(R.string.journal_player_added)
         JournalEvent.PLAYER_REMOVED -> stringResource(R.string.journal_player_removed)
-        JournalEvent.BLUFFS -> ""
+        JournalEvent.BLUFFS, JournalEvent.NOMINATION, JournalEvent.EXECUTION -> ""
     }
     val author = entry.author?.let { stringResource(it.roleName) + " → " }.orEmpty()
     return "$author$who: $what"
+}
+
+@Composable
+private fun nominationLine(entry: JournalEntry): String {
+    val gone = stringResource(R.string.journal_player_removed)
+    val nominator = entry.subject?.let { who(it, withRole = false) } ?: gone
+    val nominee = entry.target?.let { who(it, withRole = false) } ?: gone
+    val outcome = when (entry.outcome) {
+        VoteOutcome.ON_BLOCK -> R.string.journal_vote_block
+        VoteOutcome.TIE -> R.string.journal_vote_tie
+        VoteOutcome.EXILE_PASSED -> R.string.journal_vote_exile
+        VoteOutcome.EXILE_FAILED -> R.string.journal_vote_exile_failed
+        VoteOutcome.NOT_ENOUGH, null -> R.string.journal_vote_not_enough
+    }
+    return stringResource(
+        R.string.journal_nomination, nominator, nominee, entry.votes, entry.required, stringResource(outcome),
+    )
 }
 
 /** "Anna (Imp)"; without a name the role, then the seat number. */

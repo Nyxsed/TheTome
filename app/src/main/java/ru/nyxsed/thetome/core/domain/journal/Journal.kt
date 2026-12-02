@@ -6,6 +6,7 @@ import ru.nyxsed.thetome.core.domain.models.JournalEvent
 import ru.nyxsed.thetome.core.domain.models.JournalSubject
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.Token
+import ru.nyxsed.thetome.core.domain.voting.VotingRules
 
 /**
  * Writes the journal from the difference between the stored game and the one being saved,
@@ -43,6 +44,33 @@ object Journal {
             val id = newPlayers[inserted].id
             journal.renumber { if (it >= id) it + 1 else it }
             add(entry(JournalEvent.PLAYER_ADDED, newPlayers[inserted]))
+        }
+
+        // votes go before the deaths they lead to
+        val oldVotes = old.nominations.associateBy { it.id }
+        val newVoteIds = new.nominations.map { it.id }.toSet()
+        journal.removeAll { it.nominationId != null && it.nominationId !in newVoteIds }
+        new.nominations.forEach { vote ->
+            fun seat(id: Int) = newPlayers.find { it.id == id }?.let { subject(it) }
+            fun voteEntry(event: JournalEvent, who: Int) =
+                entry(event).copy(subject = seat(who), nominationId = vote.id, isExile = vote.isExile)
+
+            val before = oldVotes[vote.id]
+            if (before == null) {
+                journal.add(
+                    voteEntry(JournalEvent.NOMINATION, vote.nominatorId).copy(
+                        target = seat(vote.nomineeId),
+                        votes = vote.votes,
+                        required = vote.required,
+                        outcome = VotingRules.outcome(new, vote),
+                    )
+                )
+            }
+            if (vote.executed && before?.executed != true) {
+                journal.add(voteEntry(JournalEvent.EXECUTION, vote.nomineeId))
+            } else if (!vote.executed && before?.executed == true) {
+                journal.removeAll { it.event == JournalEvent.EXECUTION && it.nominationId == vote.id }
+            }
         }
 
         // pairs of the same player before and after, found by the number in the shorter list
@@ -104,10 +132,12 @@ object Journal {
             .firstOrNull { token in it.tokens }
 
     private fun MutableList<JournalEntry>.renumber(newId: (Int) -> Int) {
+        fun JournalSubject.moved() =
+            if (playerId == JournalSubject.FABLED || playerId == JournalSubject.GONE) this
+            else copy(playerId = newId(playerId))
         indices.forEach { index ->
-            val subject = this[index].subject ?: return@forEach
-            if (subject.playerId == JournalSubject.FABLED || subject.playerId == JournalSubject.GONE) return@forEach
-            this[index] = this[index].copy(subject = subject.copy(playerId = newId(subject.playerId)))
+            val entry = this[index]
+            this[index] = entry.copy(subject = entry.subject?.moved(), target = entry.target?.moved())
         }
     }
 
@@ -120,7 +150,8 @@ object Journal {
         JournalEvent.TOKEN_REMOVED -> JournalEvent.TOKEN_ADDED
         JournalEvent.PLAYER_ADDED -> JournalEvent.PLAYER_REMOVED
         JournalEvent.PLAYER_REMOVED -> JournalEvent.PLAYER_ADDED
-        JournalEvent.RENAME, JournalEvent.ROLE, JournalEvent.BLUFFS -> null
+        JournalEvent.RENAME, JournalEvent.ROLE, JournalEvent.BLUFFS,
+        JournalEvent.NOMINATION, JournalEvent.EXECUTION -> null
     }
 
     /** Adds [entry], or folds it into an earlier one about the same thing. */

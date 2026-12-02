@@ -111,7 +111,7 @@ class DealViewModel @Inject constructor(
         viewModelScope.launch {
             session.endRound()
             games.updateGameState {
-                it.copy(players = DealRules.clearRoles(it.players.orEmpty()), gameId = System.currentTimeMillis())
+                it.copy(players = DealRules.clearRoles(it.players.orEmpty()), gameId = System.currentTimeMillis(), nominations = emptyList())
             }
             onReady()
         }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import ru.nyxsed.thetome.core.domain.online.ServerAddress
 import ru.nyxsed.thetome.core.domain.repository.AppSettingsRepository
 import ru.nyxsed.thetome.core.domain.repository.OnlineSettingsRepository
+import ru.nyxsed.thetome.core.domain.timer.DayTimer
 import ru.nyxsed.thetome.core.domain.usecase.GetListSceneryUseCase
 import javax.inject.Inject
 
@@ -25,6 +26,9 @@ class AppSettingsViewModel @Inject constructor(
     val keepScreenOn = appSettings.keepScreenOn
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
 
+    val dayTimerMinutes = appSettings.dayTimerMinutes
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), DayTimer.DEFAULT_MINUTES)
+
     /** As typed by the host, see ServerAddress. */
     private val _serverUrl = MutableStateFlow("")
     val serverUrl = _serverUrl.asStateFlow()
@@ -38,6 +42,10 @@ class AppSettingsViewModel @Inject constructor(
         _serverUrl.value = url
         val normalized = ServerAddress.normalize(url) ?: return
         viewModelScope.launch { onlineSettings.saveServerUrl(normalized) }
+    }
+
+    fun setDayTimerMinutes(minutes: Int) {
+        viewModelScope.launch { appSettings.setDayTimerMinutes(minutes) }
     }
 
     fun setShowStoryteller(show: Boolean) {

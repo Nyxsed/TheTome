@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import ru.nyxsed.thetome.core.domain.models.GameState
+import ru.nyxsed.thetome.core.domain.models.Nomination
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.RoleType
@@ -25,6 +26,8 @@ enum class UndoAction {
     BLUFFS,
     REORDER,
     MOVE,
+    NOMINATION,
+    EXECUTION,
 }
 
 /**
@@ -38,15 +41,17 @@ data class UndoSnapshot(
     val fabled: Player?,
     val demonBluffs: List<Role?>,
     val roleDistribution: Map<RoleType, Int>?,
+    val nominations: List<Nomination>,
 )
 
-fun GameState.undoSnapshot() = UndoSnapshot(scenery, chosenRoles, players, fabled, demonBluffs, roleDistribution)
+fun GameState.undoSnapshot() = UndoSnapshot(scenery, chosenRoles, players, fabled, demonBluffs, roleDistribution, nominations)
 
 private fun GameState.restore(snapshot: UndoSnapshot) = copy(
     players = snapshot.players,
     fabled = snapshot.fabled,
     demonBluffs = snapshot.demonBluffs,
     roleDistribution = snapshot.roleDistribution,
+    nominations = snapshot.nominations,
 )
 
 data class UndoEntry(

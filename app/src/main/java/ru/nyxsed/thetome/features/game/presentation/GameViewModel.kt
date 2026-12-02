@@ -1,6 +1,7 @@
 package ru.nyxsed.thetome.features.game.presentation
 
 import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -8,6 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -16,6 +19,8 @@ import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.domain.online.OnlineSession
 import ru.nyxsed.thetome.core.domain.repository.AppSettingsRepository
 import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
+import ru.nyxsed.thetome.core.domain.timer.DayTimer
+import ru.nyxsed.thetome.features.game.presentation.components.DayTimerUi
 import ru.nyxsed.thetome.core.domain.undo.UndoAction
 import ru.nyxsed.thetome.core.domain.undo.UndoEntry
 import ru.nyxsed.thetome.core.domain.undo.UndoHistory
@@ -26,6 +31,8 @@ import ru.nyxsed.thetome.core.domain.usecase.GetActionListUseCase
 import ru.nyxsed.thetome.core.domain.usecase.LoadGameStateUseCase
 import ru.nyxsed.thetome.core.domain.usecase.RoleDistributionUseCase
 import ru.nyxsed.thetome.core.domain.usecase.SaveGameStateUseCase
+import ru.nyxsed.thetome.core.domain.voting.VotingDraft
+import ru.nyxsed.thetome.core.domain.voting.VotingRules
 import javax.inject.Inject
 
 @HiltViewModel
@@ -47,6 +54,17 @@ class GameViewModel @Inject constructor(
     val _state = MutableStateFlow(GameState(null))
     val state = _state.asStateFlow()
 
+    private val dayLength: StateFlow<Long> = appSettings.dayTimerMinutes
+        .map { it * 60_000L }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, DayTimer.DEFAULT_MINUTES * 60_000L)
+
+    private val _timer = MutableStateFlow(DayTimer())
+
+    /** The timer of the current day. Not saved. */
+    val dayTimer: StateFlow<DayTimerUi> = combine(_timer, _state, dayLength) { timer, game, length ->
+        DayTimerUi(timer.forDay(game.gameId, game.currentDay), length)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, DayTimerUi(DayTimer(), dayLength.value))
+
     /** Shown over an online game: a lost connection or roles the players don't have yet. */
     val onlineNotice: StateFlow<OnlineProblem?> = combine(_state, onlineSession.state) { game, online ->
         if (game.isOnline) onlineNotice(game.players.orEmpty(), online, roleCards::card) else null
@@ -57,7 +75,18 @@ class GameViewModel @Inject constructor(
         undoHistory.last(game, entries)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
+    private val _voting = MutableStateFlow<VotingDraft?>(null)
+
+    /** The nomination being marked on the table, null outside the voting mode. Not saved. */
+    val voting: StateFlow<VotingDraft?> = _voting.asStateFlow()
+
     init {
+        // the timer never runs outside of the day
+        viewModelScope.launch {
+            _state.map { it.currentPhase }.distinctUntilChanged().collect { phase ->
+                if (phase != GamePhase.DAY) _timer.update { it.pause(SystemClock.elapsedRealtime()) }
+            }
+        }
         viewModelScope.launch {
             loadGameUseCase().collect { loadedGame ->
                 loadedGame?.let { game ->
@@ -83,6 +112,8 @@ class GameViewModel @Inject constructor(
 
     /** Every change that can be undone goes through here. */
     private fun change(action: UndoAction, player: Player? = null, transform: (GameState) -> GameState) {
+        // any change of the game may move the seats under an unfinished vote
+        _voting.value = null
         val before = _state.value
         _state.update(transform)
         undoHistory.record(action, player, before, _state.value)
@@ -91,6 +122,7 @@ class GameViewModel @Inject constructor(
 
 
     fun undo() {
+        _voting.value = null
         _state.value = undoHistory.undo(_state.value) ?: return
         // the hints depend on who is alive and which roles are in play
         updateCurrentAction(isUndo = true)
@@ -221,6 +253,59 @@ class GameViewModel @Inject constructor(
     }
 
 
+    fun toggleDayTimer() {
+        val game = _state.value
+        _timer.update {
+            it.forDay(game.gameId, game.currentDay).toggle(SystemClock.elapsedRealtime(), dayLength.value)
+        }
+    }
+
+
+    fun resetDayTimer() {
+        _timer.value = DayTimer()
+    }
+
+
+    fun startVoting() {
+        _voting.value = VotingDraft()
+    }
+
+
+    fun cancelVoting() {
+        _voting.value = null
+    }
+
+
+    fun tapVoter(player: Player) {
+        _voting.update { it?.tap(player.id) }
+    }
+
+
+    fun adjustVotes(delta: Int) {
+        _voting.update { it?.adjust(delta) }
+    }
+
+
+    fun finishVoting() {
+        val draft = _voting.value ?: return
+        change(UndoAction.NOMINATION) { VotingRules.finish(it, draft) }
+    }
+
+
+    fun execute(nomination: Nomination) {
+        val nominee = _state.value.players?.find { it.id == nomination.nomineeId }
+        change(UndoAction.EXECUTION, nominee) { VotingRules.execute(it, nomination.id) }
+    }
+
+
+    /** The answer to the question asked on the last hint of the day. */
+    fun executeAndEndDay(nomination: Nomination) {
+        execute(nomination)
+        _state.update { it.copy(currentPhase = GamePhase.SECOND_NIGHT, actionIndex = 0) }
+        updateCurrentAction()
+    }
+
+
     private fun updateCurrentAction(isUndo: Boolean = false) {
         val state = _state.value
         val actions = getActionList(state)
@@ -240,7 +325,7 @@ class GameViewModel @Inject constructor(
         val state = _state.value
         val actions = getActionList(state)
 
-        val isLast = state.actionIndex == actions.lastIndex
+        val isLast = state.actionIndex >= actions.lastIndex
 
         if (!isLast) {
             _state.update { it.copy(actionIndex = state.actionIndex + 1) }
@@ -367,7 +452,13 @@ class GameViewModel @Inject constructor(
                 updated.filterNot { player -> player.role?.type == RoleType.TRAVELLER }.size
             )
 
-            state.copy(players = updated, roleDistribution = distribution)
+            val newIds = current.filter { it != player }.mapIndexed { newIndex, kept -> kept.id to newIndex }.toMap()
+
+            state.copy(
+                players = updated,
+                roleDistribution = distribution,
+                nominations = VotingRules.renumber(state.nominations, newIds),
+            )
         }
     }
 

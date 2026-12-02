@@ -27,6 +27,8 @@ data class GameState(
     val isOnline: Boolean = false,
     /** Tells one game from the next, so the journal starts anew. */
     val gameId: Long = 0,
+    /** Votes of all days, see VotingRules. */
+    val nominations: List<Nomination> = emptyList(),
     /** Written by the repository on every save, see Journal. */
     val journal: List<JournalEntry> = emptyList(),
 ) {

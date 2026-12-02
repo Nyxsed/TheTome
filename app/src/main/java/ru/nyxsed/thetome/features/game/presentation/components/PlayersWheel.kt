@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -42,6 +43,9 @@ fun PlayersWheel(
     onOrderChanged: (List<Player>) -> Unit,
     freePositionMode: Boolean = false,
     onPositionChanged: (Player, Float, Float) -> Unit,
+    /** Marked players during a vote; null outside it. Nothing can be dragged then. */
+    selectedIds: Set<Int>? = null,
+    center: @Composable () -> Unit = {},
 ) {
     if (players.isEmpty()) return
 
@@ -215,7 +219,8 @@ fun PlayersWheel(
                             scaleY = scale
                         }
                         .zIndex(if (isDragging) 50f else 0f)
-                        .pointerInput(player.id, freePositionMode, boxWidth, boxHeight, circlePx, localPositions) {
+                        .pointerInput(player.id, freePositionMode, boxWidth, boxHeight, circlePx, localPositions, selectedIds == null) {
+                            if (selectedIds != null) return@pointerInput
                             detectDragGesturesAfterLongPress(
                                 onDragStart = {
                                     draggingId = player.id
@@ -302,6 +307,7 @@ fun PlayersWheel(
                             AfterDeath.ON_DEATH -> "!"
                             AfterDeath.NEVER -> null
                         },
+                        isSelected = selectedIds?.contains(player.id) == true,
                         onClick = { onClick(player) },
                         onLongClick = null
                     )
@@ -342,7 +348,7 @@ fun PlayersWheel(
                                     bottomText = stringResource(token.nameResId),
                                     centerIcon = token.iconRes,
                                     onClick = null,
-                                    onLongClick = { onTokenLongClick(player, ti) },
+                                    onLongClick = { if (selectedIds == null) onTokenLongClick(player, ti) },
                                     isEnabled = true,
                                     haveGhostVote = false
                                 )
@@ -354,7 +360,9 @@ fun PlayersWheel(
         }
 
         // Отображение сказочника
-        if (fabledEnabled) {
+        Box(modifier = Modifier.align(Alignment.Center)) { center() }
+
+        if (fabledEnabled && selectedIds == null) {
             Box(
                 modifier = Modifier
                     .offset {
