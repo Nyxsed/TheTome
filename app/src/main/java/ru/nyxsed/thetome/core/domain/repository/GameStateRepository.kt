@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import ru.nyxsed.thetome.core.domain.models.GameState
 
 interface GameStateRepository {
-    suspend fun saveGameState(gameState: GameState)
+    suspend fun saveGameState(gameState: GameState, isUndo: Boolean = false)
     suspend fun loadGameState(): Flow<GameState?>
 
     /** Changes the stored game atomically. Does nothing without a stored game. */

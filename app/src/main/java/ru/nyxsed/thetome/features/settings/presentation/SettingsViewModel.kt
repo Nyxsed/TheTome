@@ -106,7 +106,8 @@ class SettingsViewModel @Inject constructor(
             roleDistribution = _state.value.roleDistribution,
             allowMultipleRoles = _state.value.allowMultipleRoles,
             pickRoleEnabled = _state.value.pickRoleEnabled,
-            isOnline = isOnline
+            isOnline = isOnline,
+            gameId = System.currentTimeMillis(),
         )
         viewModelScope.launch {
             // does nothing unless roles of an online game were sent

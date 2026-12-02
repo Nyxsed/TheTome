@@ -2,6 +2,7 @@ package ru.nyxsed.thetome.features.game.presentation.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
@@ -34,6 +35,7 @@ fun TopButtonsRow(
     onShareClicked: () -> Unit,
     onAddPlayerClicked: () -> Unit,
     onLockClicked: () -> Unit,
+    onJournalClicked: () -> Unit,
     /** Set in online games, shows the button that opens the lobby. */
     onLobbyClicked: (() -> Unit)? = null,
 ) {
@@ -67,7 +69,7 @@ fun TopButtonsRow(
             }
         )
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         PlainIconButton(
             onClick = {
                 isMenuExpanded = true
@@ -103,7 +105,7 @@ fun TopButtonsRow(
             }
         }
 
-//        Spacer(modifier = Modifier.width(8.dp))
+//        Spacer(modifier = Modifier.width(4.dp))
 //        PlainIconButton(
 //            onClick = onMemoClicked,
 //            icon = {
@@ -115,7 +117,7 @@ fun TopButtonsRow(
 //            }
 //        ) // not used often
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         PlainIconButton(
             onClick = onEditClicked,
             icon = {
@@ -128,7 +130,7 @@ fun TopButtonsRow(
             }
         )
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         PlainIconButton(
             onClick = onAddPlayerClicked,
             icon = {
@@ -141,8 +143,21 @@ fun TopButtonsRow(
             }
         )
 
+        Spacer(modifier = Modifier.width(4.dp))
+        PlainIconButton(
+            onClick = onJournalClicked,
+            icon = {
+                Icon(
+                    contentDescription = "journal",
+                    imageVector = Icons.AutoMirrored.Filled.List,
+                    modifier = Modifier.size(32.dp),
+                    tint = iconTint
+                )
+            }
+        )
+
         if (onLobbyClicked != null) {
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(4.dp))
             PlainIconButton(
                 onClick = onLobbyClicked,
                 icon = {
@@ -156,7 +171,7 @@ fun TopButtonsRow(
             )
         }
 
-//        Spacer(modifier = Modifier.width(8.dp))
+//        Spacer(modifier = Modifier.width(4.dp))
 //        PlainIconButton(
 //            onClick = onShareClicked,
 //            icon = {

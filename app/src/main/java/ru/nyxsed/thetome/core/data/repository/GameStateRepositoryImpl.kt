@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import ru.nyxsed.thetome.core.domain.journal.Journal
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.repository.GameStateRepository
 import javax.inject.Inject
@@ -19,11 +20,12 @@ class GameStateRepositoryImpl @Inject constructor(
 
     private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
 
-    override suspend fun saveGameState(state: GameState) {
-        val jsonString = json.encodeToString(GameState.serializer(), state)
+    override suspend fun saveGameState(gameState: GameState, isUndo: Boolean) {
         context.gameStateDataStore.updateData { preferences ->
+            val current = preferences[KEY_GAME_STATE]?.let { decodeGameState(it) }
+            val saved = Journal.record(current, gameState, isUndo)
             preferences.toMutablePreferences().apply {
-                this[KEY_GAME_STATE] = jsonString
+                this[KEY_GAME_STATE] = json.encodeToString(GameState.serializer(), saved)
             }
         }
     }
@@ -39,7 +41,7 @@ class GameStateRepositoryImpl @Inject constructor(
         context.gameStateDataStore.updateData { preferences ->
             val current = preferences[KEY_GAME_STATE]?.let { decodeGameState(it) }
                 ?: return@updateData preferences
-            val updated = transform(current)
+            val updated = Journal.record(current, transform(current))
             if (updated == current) return@updateData preferences
             preferences.toMutablePreferences().apply {
                 this[KEY_GAME_STATE] = json.encodeToString(GameState.serializer(), updated)

@@ -918,4 +918,22 @@
     <string name="undo_bluffs">блефы демона</string>
     <string name="undo_reorder">перестановка</string>
     <string name="undo_move">перемещение</string>
+    <string name="text_journal">Журнал</string>
+    <string name="journal_empty">Пока ничего не произошло</string>
+    <string name="journal_setup">Подготовка</string>
+    <string name="journal_night">Ночь %1$d</string>
+    <string name="journal_day">День %1$d</string>
+    <string name="journal_storyteller">Рассказчик</string>
+    <string name="journal_death">смерть</string>
+    <string name="journal_revival">воскрешение</string>
+    <string name="journal_ghost_spent">голос призрака потрачен</string>
+    <string name="journal_ghost_returned">голос призрака возвращён</string>
+    <string name="journal_rename">новое имя, было: %1$s</string>
+    <string name="journal_role">роль: %1$s</string>
+    <string name="journal_role_removed">роль снята</string>
+    <string name="journal_token_removed">снято: %1$s</string>
+    <string name="journal_player_added">игрок добавлен</string>
+    <string name="journal_player_removed">игрок удалён</string>
+    <string name="journal_bluffs">Блефы демона: %1$s</string>
+    <string name="journal_none">нет</string>
 </resources>

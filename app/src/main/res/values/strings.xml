@@ -934,4 +934,22 @@
     <string name="undo_bluffs">demon bluffs</string>
     <string name="undo_reorder">seating</string>
     <string name="undo_move">move</string>
+    <string name="text_journal">Journal</string>
+    <string name="journal_empty">Nothing has happened yet</string>
+    <string name="journal_setup">Setup</string>
+    <string name="journal_night">Night %1$d</string>
+    <string name="journal_day">Day %1$d</string>
+    <string name="journal_storyteller">Storyteller</string>
+    <string name="journal_death">died</string>
+    <string name="journal_revival">revived</string>
+    <string name="journal_ghost_spent">ghost vote spent</string>
+    <string name="journal_ghost_returned">ghost vote returned</string>
+    <string name="journal_rename">renamed, was %1$s</string>
+    <string name="journal_role">role: %1$s</string>
+    <string name="journal_role_removed">role removed</string>
+    <string name="journal_token_removed">%1$s removed</string>
+    <string name="journal_player_added">player added</string>
+    <string name="journal_player_removed">player deleted</string>
+    <string name="journal_bluffs">Demon bluffs: %1$s</string>
+    <string name="journal_none">none</string>
 </resources>

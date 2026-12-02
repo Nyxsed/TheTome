@@ -74,9 +74,9 @@ class GameViewModel @Inject constructor(
     }
 
 
-    fun saveGameState() {
+    fun saveGameState(isUndo: Boolean = false) {
         viewModelScope.launch {
-            saveGameStateUseCase(_state.value)
+            saveGameStateUseCase(_state.value, isUndo)
         }
     }
 
@@ -93,7 +93,7 @@ class GameViewModel @Inject constructor(
     fun undo() {
         _state.value = undoHistory.undo(_state.value) ?: return
         // the hints depend on who is alive and which roles are in play
-        updateCurrentAction()
+        updateCurrentAction(isUndo = true)
     }
 
 
@@ -221,7 +221,7 @@ class GameViewModel @Inject constructor(
     }
 
 
-    private fun updateCurrentAction() {
+    private fun updateCurrentAction(isUndo: Boolean = false) {
         val state = _state.value
         val actions = getActionList(state)
         val currentAction = actions.getOrElse(state.actionIndex) { actions[0] }
@@ -232,7 +232,7 @@ class GameViewModel @Inject constructor(
             )
         }
 
-        saveGameState()
+        saveGameState(isUndo)
     }
 
 

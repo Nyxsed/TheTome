@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 private class FakeGames(game: GameState) : GameStateRepository {
     val game = MutableStateFlow<GameState?>(game)
-    override suspend fun saveGameState(gameState: GameState) {
+    override suspend fun saveGameState(gameState: GameState, isUndo: Boolean) {
         game.value = gameState
     }
 

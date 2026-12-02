@@ -30,6 +30,7 @@ import ru.nyxsed.thetome.features.appsettings.presentation.AppSettingsScreen
 import ru.nyxsed.thetome.features.card.presentation.CardScreen
 import ru.nyxsed.thetome.features.deal.presentation.DealScreen
 import ru.nyxsed.thetome.features.game.presentation.GameScreen
+import ru.nyxsed.thetome.features.journal.presentation.JournalScreen
 import ru.nyxsed.thetome.features.lobby.presentation.LobbyScreen
 import ru.nyxsed.thetome.features.pickrole.presentation.PickRoleScreen
 import ru.nyxsed.thetome.features.settings.presentation.SettingsScreen
@@ -105,8 +106,12 @@ fun AppNavHost(
                     }
                 )
             }
+            composable("journal") {
+                JournalScreen(onBackClicked = { navController.popBackStack() })
+            }
             composable("game") {
                 GameScreen(
+                    onJournalClicked = { navController.navigate("journal") { launchSingleTop = true } },
                     onEditGameClicked = { navController.navigate("settings") },
                     onLobbyClicked = { navController.navigate("lobby") },
                     onRolesClicked = { navController.navigate("roles") },

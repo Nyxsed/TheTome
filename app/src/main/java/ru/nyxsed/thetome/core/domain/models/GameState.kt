@@ -25,6 +25,10 @@ data class GameState(
     val allowMultipleRoles: Boolean = false,
     val pickRoleEnabled: Boolean = false,
     val isOnline: Boolean = false,
+    /** Tells one game from the next, so the journal starts anew. */
+    val gameId: Long = 0,
+    /** Written by the repository on every save, see Journal. */
+    val journal: List<JournalEntry> = emptyList(),
 ) {
     private val allScenarioRoles = scenery?.roles?.filter { role ->
         role.type !in listOf(RoleType.DEMON, RoleType.MINION)

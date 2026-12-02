@@ -34,6 +34,7 @@ fun GameScreen(
     onEditGameClicked: () -> Unit,
     onLobbyClicked: () -> Unit,
     onRolesClicked: () -> Unit,
+    onJournalClicked: () -> Unit,
     onCardClicked: (Int, List<Role?>?) -> Unit,
     onDoublePressBack: () -> Unit,
     /** Reports whether the night background is shown. */
@@ -74,6 +75,7 @@ fun GameScreen(
         showStoryteller = showStoryteller,
         onLobby = onLobbyClicked,
         onRoles = onRolesClicked,
+        onJournal = onJournalClicked,
         onlineNotice = onlineNotice,
         undoEntry = undoEntry,
         onUndo = { viewModel.undo() },
@@ -104,6 +106,7 @@ fun GameContent(
     showStoryteller: Boolean,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
+    onJournal: () -> Unit,
     onlineNotice: OnlineProblem?,
     undoEntry: UndoEntry?,
     onUndo: () -> Unit,
@@ -139,6 +142,7 @@ fun GameContent(
             onCard = onCard,
             onLobby = onLobby,
             onRoles = onRoles,
+            onJournal = onJournal,
             onlineNotice = onlineNotice,
             undoEntry = undoEntry,
             onUndo = onUndo,
@@ -158,6 +162,7 @@ fun GameContent(
             onCard = onCard,
             onLobby = onLobby,
             onRoles = onRoles,
+            onJournal = onJournal,
             onlineNotice = onlineNotice,
             undoEntry = undoEntry,
             onUndo = onUndo,
@@ -216,6 +221,7 @@ private fun LandscapeLayout(
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
+    onJournal: () -> Unit,
     onlineNotice: OnlineProblem?,
     undoEntry: UndoEntry?,
     onUndo: () -> Unit,
@@ -244,7 +250,7 @@ private fun LandscapeLayout(
                 .fillMaxHeight()
                 .padding(8.dp)
         ) {
-            TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
+            TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby, onJournal)
             OnlineNotice(onlineNotice, onRoles)
             UndoSlot(undoEntry, state.currentPhase, onUndo)
             MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs)
@@ -262,6 +268,7 @@ private fun PortraitLayout(
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
+    onJournal: () -> Unit,
     onlineNotice: OnlineProblem?,
     undoEntry: UndoEntry?,
     onUndo: () -> Unit,
@@ -282,7 +289,7 @@ private fun PortraitLayout(
                     .asPaddingValues()
             )
     ) {
-        TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
+        TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby, onJournal)
         OnlineNotice(onlineNotice, onRoles)
         UndoSlot(undoEntry, state.currentPhase, onUndo)
         PlayersWheelSection(state, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
@@ -328,6 +335,7 @@ private fun TopButtonsSection(
     onCard: (Int, List<Role?>?) -> Unit,
     onPositionModeChanged: () -> Unit,
     onLobby: () -> Unit,
+    onJournal: () -> Unit,
 ) {
     val menuItems = rememberMenuItems(state, onCard)
 
@@ -340,6 +348,7 @@ private fun TopButtonsSection(
         onShareClicked = { dialogState.isShareDialogRaised = true },
         onAddPlayerClicked = { dialogState.isAddPlayerDialogRaised = true },
         onLockClicked = onPositionModeChanged,
+        onJournalClicked = onJournal,
         onLobbyClicked = if (state.isOnline) onLobby else null,
         menuItems = menuItems,
     )

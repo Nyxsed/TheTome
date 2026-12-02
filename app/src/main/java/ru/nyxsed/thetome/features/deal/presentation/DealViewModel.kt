@@ -110,7 +110,9 @@ class DealViewModel @Inject constructor(
     fun newGame(onReady: () -> Unit) {
         viewModelScope.launch {
             session.endRound()
-            games.updateGameState { it.copy(players = DealRules.clearRoles(it.players.orEmpty())) }
+            games.updateGameState {
+                it.copy(players = DealRules.clearRoles(it.players.orEmpty()), gameId = System.currentTimeMillis())
+            }
             onReady()
         }
     }
