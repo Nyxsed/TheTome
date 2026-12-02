@@ -16,6 +16,9 @@ import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.domain.online.OnlineSession
 import ru.nyxsed.thetome.core.domain.repository.AppSettingsRepository
 import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
+import ru.nyxsed.thetome.core.domain.undo.UndoAction
+import ru.nyxsed.thetome.core.domain.undo.UndoEntry
+import ru.nyxsed.thetome.core.domain.undo.UndoHistory
 import ru.nyxsed.thetome.features.deal.presentation.OnlineProblem
 import ru.nyxsed.thetome.features.deal.presentation.onlineNotice
 import ru.nyxsed.thetome.core.domain.usecase.GenerateQrUseCase
@@ -32,6 +35,7 @@ class GameViewModel @Inject constructor(
     private val generateQrUseCase: GenerateQrUseCase,
     private val roleDistributionUseCase: RoleDistributionUseCase,
     private val getActionList: GetActionListUseCase,
+    private val undoHistory: UndoHistory,
     onlineSession: OnlineSession,
     roleCards: RoleCardFactory,
     appSettings: AppSettingsRepository,
@@ -46,6 +50,11 @@ class GameViewModel @Inject constructor(
     /** Shown over an online game: a lost connection or roles the players don't have yet. */
     val onlineNotice: StateFlow<OnlineProblem?> = combine(_state, onlineSession.state) { game, online ->
         if (game.isOnline) onlineNotice(game.players.orEmpty(), online, roleCards::card) else null
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    /** The action the undo button takes back, null hides the button. */
+    val undoEntry: StateFlow<UndoEntry?> = combine(_state, undoHistory.entries) { game, entries ->
+        undoHistory.last(game, entries)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     init {
@@ -72,10 +81,26 @@ class GameViewModel @Inject constructor(
     }
 
 
+    /** Every change that can be undone goes through here. */
+    private fun change(action: UndoAction, player: Player? = null, transform: (GameState) -> GameState) {
+        val before = _state.value
+        _state.update(transform)
+        undoHistory.record(action, player, before, _state.value)
+        saveGameState()
+    }
+
+
+    fun undo() {
+        _state.value = undoHistory.undo(_state.value) ?: return
+        // the hints depend on who is alive and which roles are in play
+        updateCurrentAction()
+    }
+
+
     fun deleteToken(player: Player, tokenIndex: Int) {
         val newTokens = player.tokens.toMutableList().also { it.removeAt(tokenIndex) }
 
-        _state.update { currentState ->
+        change(UndoAction.DELETE_TOKEN, player) { currentState ->
 
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer == player)
@@ -95,15 +120,13 @@ class GameViewModel @Inject constructor(
                 fabled = updatedFabled
             )
         }
-
-        saveGameState()
     }
 
 
     fun addToken(player: Player, token: Token) {
         val newTokens = player.tokens.toMutableList().also { it.add(token) }
 
-        _state.update { currentState ->
+        change(UndoAction.ADD_TOKEN, player) { currentState ->
 
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer == player)
@@ -123,13 +146,11 @@ class GameViewModel @Inject constructor(
                 fabled = updatedFabled
             )
         }
-
-        saveGameState()
     }
 
 
     fun changeAliveStatus(player: Player) {
-        _state.update { currentState ->
+        change(if (player.isAlive) UndoAction.DEATH else UndoAction.REVIVAL, player) { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer.id != player.id) return@map currentPlayer
                 val dies = currentPlayer.isAlive
@@ -141,34 +162,31 @@ class GameViewModel @Inject constructor(
             }
             currentState.copy(players = updatedPlayers)
         }
-        saveGameState()
     }
 
 
     fun onChangeGhostVoteStatus(player: Player) {
-        _state.update { currentState ->
+        change(UndoAction.GHOST_VOTE, player) { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer == player) currentPlayer.copy(haveGhostVote = !currentPlayer.haveGhostVote) else currentPlayer
             }
             currentState.copy(players = updatedPlayers)
         }
-        saveGameState()
     }
 
 
     fun renamePlayer(player: Player, name: String) {
-        _state.update { currentState ->
+        change(UndoAction.RENAME, player) { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer == player) currentPlayer.copy(name = name) else currentPlayer
             }
             currentState.copy(players = updatedPlayers)
         }
-        saveGameState()
     }
 
 
     fun changeRole(player: Player, role: Role?) {
-        _state.update { currentState ->
+        change(UndoAction.ROLE, player) { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer == player) currentPlayer.copy(role = role, shownRole = null) else currentPlayer
             }
@@ -185,15 +203,13 @@ class GameViewModel @Inject constructor(
 
             currentState.copy(players = updatedPlayers, fabled = updatedFabled, roleDistribution = distribution)
         }
-        saveGameState()
     }
 
 
     fun changeDemonBluffs(bluffs: List<Role?>) {
-        _state.update {
+        change(UndoAction.BLUFFS) {
             it.copy(demonBluffs = bluffs)
         }
-        saveGameState()
     }
 
 
@@ -315,7 +331,7 @@ class GameViewModel @Inject constructor(
 
 
     fun addPlayer() {
-        _state.update { state ->
+        change(UndoAction.ADD_PLAYER) { state ->
             val current = state.players
             val newId = current?.size ?: 0
 
@@ -333,14 +349,13 @@ class GameViewModel @Inject constructor(
 
             state.copy(players = newPlayers, roleDistribution = distribution)
         }
-        saveGameState()
     }
 
     fun deletePlayer(player: Player) {
-        _state.update { state ->
+        change(UndoAction.DELETE_PLAYER, player) { state ->
             val current = state.players
 
-            if (state.players?.contains(player) != true) return@update state
+            if (state.players?.contains(player) != true) return@change state
 
             val updated = current
                 .filter { it != player }
@@ -354,19 +369,16 @@ class GameViewModel @Inject constructor(
 
             state.copy(players = updated, roleDistribution = distribution)
         }
-
-        saveGameState()
     }
 
 
     fun updatePlayers(players: List<Player>) {
-        _state.update { it.copy(players = players) }
-        saveGameState()
+        change(UndoAction.REORDER) { it.copy(players = players) }
     }
 
 
     fun playerPositionChange(player: Player, x: Float, y: Float) {
-        _state.update { currentState ->
+        change(UndoAction.MOVE, player) { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer.id == player.id) {
                     currentPlayer.copy(x = x, y = y)
@@ -376,7 +388,6 @@ class GameViewModel @Inject constructor(
             }
             currentState.copy(players = updatedPlayers)
         }
-        saveGameState()
     }
 
     fun changePositionMode() {

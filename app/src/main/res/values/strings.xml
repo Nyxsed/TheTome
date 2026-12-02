@@ -921,4 +921,17 @@
     <string name="text_server_address_missing">Set the server address in the settings</string>
     <string name="settings_coffee_title">Buy me a coffee!</string>
     <string name="settings_coffee_description">A thank-you for the app</string>
+    <string name="text_undo">Undo: %1$s</string>
+    <string name="undo_death">death</string>
+    <string name="undo_revival">revival</string>
+    <string name="undo_ghost_vote">ghost vote</string>
+    <string name="undo_rename">rename</string>
+    <string name="undo_role">role change</string>
+    <string name="undo_add_token">token added</string>
+    <string name="undo_delete_token">token removed</string>
+    <string name="undo_add_player">player added</string>
+    <string name="undo_delete_player">player deleted</string>
+    <string name="undo_bluffs">demon bluffs</string>
+    <string name="undo_reorder">seating</string>
+    <string name="undo_move">move</string>
 </resources>

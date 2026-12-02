@@ -905,4 +905,17 @@
     <string name="text_server_address_missing">Укажите адрес сервера в настройках</string>
     <string name="settings_coffee_title">Купи мне кофе!</string>
     <string name="settings_coffee_description">Благодарность за приложение</string>
+    <string name="text_undo">Отменить: %1$s</string>
+    <string name="undo_death">смерть</string>
+    <string name="undo_revival">воскрешение</string>
+    <string name="undo_ghost_vote">голос призрака</string>
+    <string name="undo_rename">имя</string>
+    <string name="undo_role">смена роли</string>
+    <string name="undo_add_token">добавление жетона</string>
+    <string name="undo_delete_token">снятие жетона</string>
+    <string name="undo_add_player">добавление игрока</string>
+    <string name="undo_delete_player">удаление игрока</string>
+    <string name="undo_bluffs">блефы демона</string>
+    <string name="undo_reorder">перестановка</string>
+    <string name="undo_move">перемещение</string>
 </resources>

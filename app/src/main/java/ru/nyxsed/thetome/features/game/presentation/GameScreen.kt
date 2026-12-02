@@ -20,6 +20,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.data.RoleProvider.Djinn
 import ru.nyxsed.thetome.core.domain.models.*
+import ru.nyxsed.thetome.core.domain.undo.UndoEntry
 import ru.nyxsed.thetome.core.presentation.components.BackHandlerInterceptor
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
@@ -41,6 +42,7 @@ fun GameScreen(
     val state by viewModel.state.collectAsState()
     val onlineNotice by viewModel.onlineNotice.collectAsState()
     val showStoryteller by viewModel.showStoryteller.collectAsState()
+    val undoEntry by viewModel.undoEntry.collectAsState()
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
     val isNight = state.currentPhase.isNight
@@ -73,6 +75,8 @@ fun GameScreen(
         onLobby = onLobbyClicked,
         onRoles = onRolesClicked,
         onlineNotice = onlineNotice,
+        undoEntry = undoEntry,
+        onUndo = { viewModel.undo() },
         onCard = onCardClicked,
         onEditNotes = { viewModel.editNotes(it) },
         onChangeAliveStatus = { viewModel.changeAliveStatus(it) },
@@ -101,6 +105,8 @@ fun GameContent(
     onLobby: () -> Unit,
     onRoles: () -> Unit,
     onlineNotice: OnlineProblem?,
+    undoEntry: UndoEntry?,
+    onUndo: () -> Unit,
     onEditNotes: (String) -> Unit,
     onCard: (Int, List<Role?>?) -> Unit,
     onChangeAliveStatus: (Player) -> Unit,
@@ -134,6 +140,8 @@ fun GameContent(
             onLobby = onLobby,
             onRoles = onRoles,
             onlineNotice = onlineNotice,
+            undoEntry = undoEntry,
+            onUndo = onUndo,
             onChangeBluffs = onChangeBluffs,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = onMoveToNextAction,
@@ -151,6 +159,8 @@ fun GameContent(
             onLobby = onLobby,
             onRoles = onRoles,
             onlineNotice = onlineNotice,
+            undoEntry = undoEntry,
+            onUndo = onUndo,
             onChangeBluffs = onChangeBluffs,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = onMoveToNextAction,
@@ -207,6 +217,8 @@ private fun LandscapeLayout(
     onLobby: () -> Unit,
     onRoles: () -> Unit,
     onlineNotice: OnlineProblem?,
+    undoEntry: UndoEntry?,
+    onUndo: () -> Unit,
     onChangeBluffs: (List<Role?>) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -234,7 +246,7 @@ private fun LandscapeLayout(
         ) {
             TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
             OnlineNotice(onlineNotice, onRoles)
-            Spacer(Modifier.height(16.dp))
+            UndoSlot(undoEntry, state.currentPhase, onUndo)
             MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs)
             Spacer(Modifier.height(16.dp))
             ReminderSection(modifier = Modifier.weight(1f), state, onMoveToPreviousAction, onMoveToNextAction)
@@ -251,6 +263,8 @@ private fun PortraitLayout(
     onLobby: () -> Unit,
     onRoles: () -> Unit,
     onlineNotice: OnlineProblem?,
+    undoEntry: UndoEntry?,
+    onUndo: () -> Unit,
     onChangeBluffs: (List<Role?>) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -269,13 +283,26 @@ private fun PortraitLayout(
             )
     ) {
         TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
-            OnlineNotice(onlineNotice, onRoles)
-        Spacer(Modifier.height(20.dp))
+        OnlineNotice(onlineNotice, onRoles)
+        UndoSlot(undoEntry, state.currentPhase, onUndo)
         PlayersWheelSection(state, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
         Spacer(Modifier.height(20.dp))
         MiddleSection(state, dialogState, isLandscape = false, onChangeBluffs)
         Spacer(Modifier.height(8.dp))
         ReminderSection(modifier = Modifier.weight(1f), state, onMoveToPreviousAction, onMoveToNextAction)
+    }
+}
+
+/** Keeps its height without anything to undo, so the table below never jumps. */
+@Composable
+private fun UndoSlot(entry: UndoEntry?, phase: GamePhase, onUndo: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(28.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (entry != null) UndoButton(entry, tint = if (phase.isNight) Color.White else DarkPurple, onClick = onUndo)
     }
 }
 
