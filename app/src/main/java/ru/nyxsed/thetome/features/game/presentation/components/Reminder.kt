@@ -1,5 +1,7 @@
 package ru.nyxsed.thetome.features.game.presentation.components
 
+import ru.nyxsed.thetome.core.domain.models.isNight
+import ru.nyxsed.thetome.ui.theme.DarkPurple
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -37,6 +39,7 @@ fun Reminder(
     onAfterClicked: () -> Unit,
 ) {
     var direction by remember { mutableStateOf(SlideDirection.RIGHT) }
+    val iconTint = if (currentPhase.isNight) Color.White else DarkPurple
 
     val filteredActions = remember(actions) {
         actions.filter { it.role != null }
@@ -99,7 +102,7 @@ fun Reminder(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                SmallRoundIconButton(
+                PlainIconButton(
                     onClick = {
                         direction = SlideDirection.LEFT
                         onBeforeClicked()
@@ -108,7 +111,8 @@ fun Reminder(
                         Icon(
                             contentDescription = "before",
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            tint = Color.White
+                            modifier = Modifier.size(32.dp),
+                            tint = iconTint
                         )
                     }
                 )
@@ -193,7 +197,7 @@ fun Reminder(
                     }
                 }
 
-                SmallRoundIconButton(
+                PlainIconButton(
                     onClick = {
                         direction = SlideDirection.RIGHT
                         onAfterClicked()
@@ -202,7 +206,8 @@ fun Reminder(
                         Icon(
                             contentDescription = "after",
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            tint = Color.White
+                            modifier = Modifier.size(32.dp),
+                            tint = iconTint
                         )
                     }
                 )

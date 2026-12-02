@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tilted lock with the shackle swung far aside, so it reads as open at a glance -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="-15"
+        android:scaleX="0.95"
+        android:scaleY="0.95">
+        <!-- body with a keyhole -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M5,10h9c1.1,0 2,0.9 2,2v8c0,1.1 -0.9,2 -2,2H5c-1.1,0 -2,-0.9 -2,-2v-8c0,-1.1 0.9,-2 2,-2zM9.5,14a2,2 0,1 0,0 4a2,2 0,1 0,0 -4z" />
+        <!-- shackle -->
+        <path
+            android:pathData="M13,10.5V7a4,4 0,0 1,8 0v3"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2.2"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

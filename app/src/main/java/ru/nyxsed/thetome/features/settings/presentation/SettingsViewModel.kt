@@ -35,8 +35,10 @@ class SettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val serverUrl = onlineSettings.serverUrl.first()
-            _state.update { it.copy(serverUrl = serverUrl) }
+            // the address can change in the app settings while this screen is in the back stack
+            onlineSettings.serverUrl.collect { url ->
+                _state.update { it.copy(hasServer = ServerAddress.normalize(url) != null) }
+            }
         }
         viewModelScope.launch {
             loadGameStateUseCase()
@@ -82,7 +84,6 @@ class SettingsViewModel @Inject constructor(
         val oldPlayers = _state.value.players
 
         val isOnline = _state.value.isOnline
-        val serverUrl = ServerAddress.normalize(_state.value.serverUrl)
 
         val players = if (isOnline) {
             SeatSync.seatsForNewGame(oldPlayers.orEmpty(), _state.value.wasOnline, roles.size)
@@ -106,7 +107,6 @@ class SettingsViewModel @Inject constructor(
             isOnline = isOnline
         )
         viewModelScope.launch {
-            if (isOnline && serverUrl != null) onlineSettings.saveServerUrl(serverUrl)
             // does nothing unless roles of an online game were sent
             onlineSession.endRound()
             saveGameStateUseCase(gameState)
@@ -181,10 +181,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setOnlineMode(isOnline: Boolean) {
         _state.update { it.copy(isOnline = isOnline) }
-    }
-
-    fun changeServerUrl(serverUrl: String) {
-        _state.update { it.copy(serverUrl = serverUrl) }
     }
 
     fun setPickRoleEnabled(enabled: Boolean) {

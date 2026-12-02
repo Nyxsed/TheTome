@@ -1,16 +1,32 @@
 package ru.nyxsed.thetome.core.presentation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import ru.nyxsed.thetome.ui.theme.DarkPurple
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import android.app.Activity
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.nyxsed.thetome.core.domain.models.Role
+import ru.nyxsed.thetome.core.presentation.components.AppSettingsButton
+import ru.nyxsed.thetome.features.appsettings.presentation.AppSettingsScreen
 import ru.nyxsed.thetome.features.card.presentation.CardScreen
 import ru.nyxsed.thetome.features.deal.presentation.DealScreen
 import ru.nyxsed.thetome.features.game.presentation.GameScreen
@@ -31,80 +47,112 @@ fun AppNavHost(
         }
     }
 
-    NavHost(navController = navController, startDestination = "start") {
-        composable("start") {
-            StartScreen(
-                onNewGameClicked = { navController.navigate("settings") },
-                onRestoreGameClicked = { navController.navigate("game") },
-            )
+    val route = navController.currentBackStackEntryAsState().value?.destination?.route
+
+    // only the game screen has a night background
+    var isGameAtNight by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // the default cross-fade takes 700 ms, which feels slow
+        val fade = tween<Float>(durationMillis = 250)
+        NavHost(
+            navController = navController,
+            startDestination = "start",
+            enterTransition = { fadeIn(fade) },
+            exitTransition = { fadeOut(fade) },
+            popEnterTransition = { fadeIn(fade) },
+            popExitTransition = { fadeOut(fade) },
+        ) {
+            composable("start") {
+                StartScreen(
+                    onNewGameClicked = { navController.navigate("settings") },
+                    onRestoreGameClicked = { navController.navigate("game") },
+                )
+            }
+            composable("settings") {
+                SettingsScreen(
+                    onStartGameClicked = { pickRoleEnabled ->
+                        navController.navigate(if (pickRoleEnabled) "pick_role" else "game")
+                    },
+                    onLobbyClicked = { navController.navigate("lobby") }
+                )
+            }
+            composable("app_settings") {
+                AppSettingsScreen(onBackClicked = { navController.popBackStack() })
+            }
+            composable("lobby") {
+                LobbyScreen(
+                    onToGameClicked = openGame,
+                    onRolesClicked = { navController.navigate("roles") }
+                )
+            }
+            composable("roles") {
+                DealScreen(
+                    onAssignManually = openGame,
+                    onNewGame = { navController.navigate("settings") }
+                )
+            }
+            composable("pick_role") {
+                PickRoleScreen(
+                    onNewGameClicked = { navController.navigate("game") },
+                    onRoleClicked = { stringResourceId, roles ->
+                        val cleanRoles = roles?.filterNotNull()
+                        val rolesJson = Json.encodeToString(cleanRoles)
+                        navController.navigate("card/$stringResourceId/$rolesJson/true")
+                    },
+                    onDoublePressBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable("game") {
+                GameScreen(
+                    onEditGameClicked = { navController.navigate("settings") },
+                    onLobbyClicked = { navController.navigate("lobby") },
+                    onRolesClicked = { navController.navigate("roles") },
+                    onCardClicked = { stringResourceId, roles ->
+                        val cleanRoles = roles?.filterNotNull()
+                        val rolesJson = Json.encodeToString(cleanRoles)
+                        navController.navigate("card/$stringResourceId/$rolesJson/false")
+                    },
+                    onNightChanged = { isGameAtNight = it },
+                    onDoublePressBack = {
+                        onExitApp()
+    //                    navController.popBackStack()
+                    }
+                )
+            }
+            composable(
+                "card/{stringResourceId}/{rolesJson}/{haveButton}",
+                arguments = listOf(
+                    navArgument("stringResourceId") { type = NavType.IntType },
+                    navArgument("rolesJson") { type = NavType.StringType },
+                    navArgument("haveButton") { type = NavType.BoolType }
+                )) { backStackEntry ->
+                val stringResourceId = backStackEntry.arguments?.getInt("stringResourceId") ?: 0
+                val rolesJson = backStackEntry.arguments?.getString("rolesJson") ?: "[]"
+                val roles = Json.decodeFromString<List<Role>>(rolesJson)
+                val haveButton = backStackEntry.arguments?.getBoolean("haveButton") ?: false
+                CardScreen(
+                    stringResourceId = stringResourceId,
+                    roles = roles,
+                    haveButton = haveButton,
+                    onDoublePressBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
         }
-        composable("settings") {
-            SettingsScreen(
-                onStartGameClicked = { pickRoleEnabled ->
-                    navController.navigate(if (pickRoleEnabled) "pick_role" else "game")
-                },
-                onLobbyClicked = { navController.navigate("lobby") }
-            )
-        }
-        composable("lobby") {
-            LobbyScreen(
-                onToGameClicked = openGame,
-                onRolesClicked = { navController.navigate("roles") }
-            )
-        }
-        composable("roles") {
-            DealScreen(
-                onAssignManually = openGame,
-                onNewGame = { navController.navigate("settings") }
-            )
-        }
-        composable("pick_role") {
-            PickRoleScreen(
-                onNewGameClicked = { navController.navigate("game") },
-                onRoleClicked = { stringResourceId, roles ->
-                    val cleanRoles = roles?.filterNotNull()
-                    val rolesJson = Json.encodeToString(cleanRoles)
-                    navController.navigate("card/$stringResourceId/$rolesJson/true")
-                },
-                onDoublePressBack = {
-                    navController.popBackStack()
-                }
-            )
-        }
-        composable("game") {
-            GameScreen(
-                onEditGameClicked = { navController.navigate("settings") },
-                onLobbyClicked = { navController.navigate("lobby") },
-                onRolesClicked = { navController.navigate("roles") },
-                onCardClicked = { stringResourceId, roles ->
-                    val cleanRoles = roles?.filterNotNull()
-                    val rolesJson = Json.encodeToString(cleanRoles)
-                    navController.navigate("card/$stringResourceId/$rolesJson/false")
-                },
-                onDoublePressBack = {
-                    onExitApp()
-//                    navController.popBackStack()
-                }
-            )
-        }
-        composable(
-            "card/{stringResourceId}/{rolesJson}/{haveButton}",
-            arguments = listOf(
-                navArgument("stringResourceId") { type = NavType.IntType },
-                navArgument("rolesJson") { type = NavType.StringType },
-                navArgument("haveButton") { type = NavType.BoolType }
-            )) { backStackEntry ->
-            val stringResourceId = backStackEntry.arguments?.getInt("stringResourceId") ?: 0
-            val rolesJson = backStackEntry.arguments?.getString("rolesJson") ?: "[]"
-            val roles = Json.decodeFromString<List<Role>>(rolesJson)
-            val haveButton = backStackEntry.arguments?.getBoolean("haveButton") ?: false
-            CardScreen(
-                stringResourceId = stringResourceId,
-                roles = roles,
-                haveButton = haveButton,
-                onDoublePressBack = {
-                    navController.popBackStack()
-                }
+
+        // the same corner on every screen, drawn over its content
+        if (route != null && route != "app_settings") {
+            AppSettingsButton(
+                tint = if (route == "game" && isGameAtNight) Color.White else DarkPurple,
+                onClick = { navController.navigate("app_settings") { launchSingleTop = true } },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top).asPaddingValues())
+                    .padding(top = 12.dp, end = 12.dp)
             )
         }
     }

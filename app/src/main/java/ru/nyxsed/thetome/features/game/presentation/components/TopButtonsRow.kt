@@ -2,21 +2,22 @@ package ru.nyxsed.thetome.features.game.presentation.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.models.Role
 
 
@@ -26,9 +27,8 @@ fun TopButtonsRow(
     modifier: Modifier = Modifier,
     menuItems: List<CardsMenuItem> = emptyList(),
     sceneryRoles: List<Role>?,
-    fabledEnabled: Boolean,
     positionMode: Boolean,
-    onFabledClicked: () -> Unit,
+    iconTint: Color,
     onEditClicked: () -> Unit,
     onMemoClicked: () -> Unit,
     onShareClicked: () -> Unit,
@@ -48,37 +48,27 @@ fun TopButtonsRow(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SmallRoundIconButton(
-            onClick = {
-                onFabledClicked()
-            },
-            isChecked = fabledEnabled,
-            icon = {
-                Icon(
-                    contentDescription = "Fabled",
-                    imageVector = Icons.Default.AccountCircle,
-                    tint = Color.White
-                )
-            }
-        )
-
-        Spacer(modifier = Modifier.width(8.dp))
-        SmallRoundIconButton(
+        PlainIconButton(
             onClick = {
                 onLockClicked()
             },
-            isChecked = positionMode,
             icon = {
                 Icon(
                     contentDescription = "Lock",
-                    imageVector = Icons.Default.Lock,
-                    tint = Color.White
+                    // open while the circles can be moved freely
+                    painter = if (positionMode) {
+                        painterResource(R.drawable.ic_lock_open)
+                    } else {
+                        rememberVectorPainter(Icons.Default.Lock)
+                    },
+                    modifier = Modifier.size(32.dp),
+                    tint = iconTint
                 )
             }
         )
 
         Spacer(modifier = Modifier.width(8.dp))
-        SmallRoundIconButton(
+        PlainIconButton(
             onClick = {
                 isMenuExpanded = true
             },
@@ -86,7 +76,8 @@ fun TopButtonsRow(
                 Icon(
                     contentDescription = "Cards",
                     imageVector = Icons.Default.DateRange,
-                    tint = Color.White
+                    modifier = Modifier.size(32.dp),
+                    tint = iconTint
                 )
             }
         )
@@ -113,7 +104,7 @@ fun TopButtonsRow(
         }
 
 //        Spacer(modifier = Modifier.width(8.dp))
-//        SmallRoundIconButton(
+//        PlainIconButton(
 //            onClick = onMemoClicked,
 //            icon = {
 //                Icon(
@@ -125,45 +116,48 @@ fun TopButtonsRow(
 //        ) // not used often
 
         Spacer(modifier = Modifier.width(8.dp))
-        SmallRoundIconButton(
+        PlainIconButton(
             onClick = onEditClicked,
             icon = {
                 Icon(
                     contentDescription = "edit",
-                    imageVector = Icons.Default.Settings,
-                    tint = Color.White
+                    imageVector = Icons.Default.Edit,
+                    modifier = Modifier.size(32.dp),
+                    tint = iconTint
                 )
             }
         )
 
         Spacer(modifier = Modifier.width(8.dp))
-        SmallRoundIconButton(
+        PlainIconButton(
             onClick = onAddPlayerClicked,
             icon = {
                 Icon(
                     contentDescription = "add player",
                     imageVector = Icons.Default.Add,
-                    tint = Color.White
+                    modifier = Modifier.size(32.dp),
+                    tint = iconTint
                 )
             }
         )
 
         if (onLobbyClicked != null) {
             Spacer(modifier = Modifier.width(8.dp))
-            SmallRoundIconButton(
+            PlainIconButton(
                 onClick = onLobbyClicked,
                 icon = {
                     Icon(
                         contentDescription = "lobby",
                         imageVector = Icons.Default.Person,
-                        tint = Color.White
+                        modifier = Modifier.size(32.dp),
+                        tint = iconTint
                     )
                 }
             )
         }
 
 //        Spacer(modifier = Modifier.width(8.dp))
-//        SmallRoundIconButton(
+//        PlainIconButton(
 //            onClick = onShareClicked,
 //            icon = {
 //                Icon(

@@ -21,7 +21,6 @@ import ru.nyxsed.thetome.core.domain.models.ItemType
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.RoleType
 import ru.nyxsed.thetome.core.domain.models.Scenery
-import ru.nyxsed.thetome.core.domain.online.ServerAddress
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 import ru.nyxsed.thetome.core.presentation.components.CustomVerticalScrollbar
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
@@ -52,7 +51,6 @@ fun SettingsScreen(
             }
         },
         onOnlineModeChanged = { viewModel.setOnlineMode(it) },
-        onServerUrlChanged = { viewModel.changeServerUrl(it) },
         onRandomClicked = { viewModel.randomRoleSelection() },
         onAllowMultipleChanged = { viewModel.setAllowMultipleRoles(it) },
         onPickRoleEnabledChanged = { viewModel.setPickRoleEnabled(it) }
@@ -71,11 +69,10 @@ fun SettingsContent(
     onAllowMultipleChanged: (Boolean) -> Unit,
     onPickRoleEnabledChanged: (Boolean) -> Unit,
     onOnlineModeChanged: (Boolean) -> Unit,
-    onServerUrlChanged: (String) -> Unit,
 ) {
     val configuration = LocalConfiguration.current
     val canStart = state.chosenRoles.size == state.playerCount &&
-        (!state.isOnline || ServerAddress.normalize(state.serverUrl) != null)
+        (!state.isOnline || state.hasServer)
     val startText = if (state.isOnline) R.string.text_to_lobby else R.string.text_start_game
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
 
@@ -162,9 +159,8 @@ fun SettingsContent(
 
                     GameModeSelector(
                         isOnline = state.isOnline,
-                        serverUrl = state.serverUrl,
+                        hasServer = state.hasServer,
                         onOnlineModeChanged = onOnlineModeChanged,
-                        onServerUrlChanged = onServerUrlChanged,
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -266,9 +262,8 @@ fun SettingsContent(
 
                 GameModeSelector(
                     isOnline = state.isOnline,
-                    serverUrl = state.serverUrl,
+                    hasServer = state.hasServer,
                     onOnlineModeChanged = onOnlineModeChanged,
-                    onServerUrlChanged = onServerUrlChanged,
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))

@@ -1,0 +1,37 @@
+package ru.nyxsed.thetome.core.data.repository
+
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.preferencesDataStore
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import ru.nyxsed.thetome.core.domain.repository.AppSettingsRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private val Context.appSettingsDataStore by preferencesDataStore(name = "app_settings")
+private val KEY_SHOW_STORYTELLER = booleanPreferencesKey("show_storyteller")
+private val KEY_KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+
+@Singleton
+class AppSettingsRepositoryImpl @Inject constructor(
+    @ApplicationContext private val context: Context,
+) : AppSettingsRepository {
+
+    override val showStoryteller: Flow<Boolean> = flag(KEY_SHOW_STORYTELLER)
+    override val keepScreenOn: Flow<Boolean> = flag(KEY_KEEP_SCREEN_ON)
+
+    override suspend fun setShowStoryteller(show: Boolean) = save(KEY_SHOW_STORYTELLER, show)
+    override suspend fun setKeepScreenOn(keep: Boolean) = save(KEY_KEEP_SCREEN_ON, keep)
+
+    private fun flag(key: Preferences.Key<Boolean>): Flow<Boolean> =
+        context.appSettingsDataStore.data.map { it[key] ?: false }.distinctUntilChanged()
+
+    private suspend fun save(key: Preferences.Key<Boolean>, value: Boolean) {
+        context.appSettingsDataStore.edit { it[key] = value }
+    }
+}

@@ -16,6 +16,6 @@ data class SettingsState(
     val isOnline: Boolean = false,
     /** Whether the stored game was an online one: only then its seats are carried over. */
     val wasOnline: Boolean = false,
-    /** As typed by the host, see ServerAddress. */
-    val serverUrl: String = "",
+    /** Whether the app settings hold a server address an online game can use. */
+    val hasServer: Boolean = false,
 )

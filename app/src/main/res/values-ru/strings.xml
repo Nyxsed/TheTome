@@ -895,4 +895,11 @@
     <string name="text_online_offline_queued">Нет связи. Игроки получат это, когда она появится</string>
     <string name="text_online_sending">Отправляем игрокам…</string>
     <string name="text_online_ready">Роли готовы. Нажмите, чтобы отправить</string>
+    <string name="text_settings">Настройки</string>
+    <string name="text_show_storyteller">Показывать Рассказчика</string>
+    <string name="text_keep_screen_on">Не гасить экран во время игры</string>
+    <string name="text_online_game">Онлайн-игра</string>
+    <string name="text_wiki">Вики</string>
+    <string name="text_wiki_main">Главная страница</string>
+    <string name="text_server_address_missing">Укажите адрес сервера в настройках</string>
 </resources>

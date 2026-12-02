@@ -45,3 +45,24 @@ fun SmallRoundIconButton(
         }
     }
 }
+
+/** An icon with no background, for buttons lying right on the screen background. */
+@Composable
+fun PlainIconButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            ) { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        icon()
+    }
+}

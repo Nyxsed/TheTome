@@ -1,5 +1,6 @@
 package ru.nyxsed.thetome.features.game.presentation
 
+import ru.nyxsed.thetome.ui.theme.DarkPurple
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.clickable
@@ -34,10 +35,16 @@ fun GameScreen(
     onRolesClicked: () -> Unit,
     onCardClicked: (Int, List<Role?>?) -> Unit,
     onDoublePressBack: () -> Unit,
+    /** Reports whether the night background is shown. */
+    onNightChanged: (Boolean) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val onlineNotice by viewModel.onlineNotice.collectAsState()
+    val showStoryteller by viewModel.showStoryteller.collectAsState()
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
+
+    val isNight = state.currentPhase.isNight
+    LaunchedEffect(isNight) { onNightChanged(isNight) }
 
     BackHandlerInterceptor(onDoublePressed = onDoublePressBack)
 
@@ -62,6 +69,7 @@ fun GameScreen(
         state = state,
         qrBitmap = qrBitmap,
         onEditGame = onEditGameClicked,
+        showStoryteller = showStoryteller,
         onLobby = onLobbyClicked,
         onRoles = onRolesClicked,
         onlineNotice = onlineNotice,
@@ -89,6 +97,7 @@ fun GameContent(
     state: GameState,
     qrBitmap: Bitmap?,
     onEditGame: () -> Unit,
+    showStoryteller: Boolean,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
     onlineNotice: OnlineProblem?,
@@ -120,6 +129,7 @@ fun GameContent(
         LandscapeLayout(
             state = state,
             dialogState = dialogState,
+            showStoryteller = showStoryteller,
             onCard = onCard,
             onLobby = onLobby,
             onRoles = onRoles,
@@ -136,6 +146,7 @@ fun GameContent(
         PortraitLayout(
             state = state,
             dialogState = dialogState,
+            showStoryteller = showStoryteller,
             onCard = onCard,
             onLobby = onLobby,
             onRoles = onRoles,
@@ -174,7 +185,6 @@ class DialogState {
     var isPickRoleDialogRaised by mutableStateOf(false)
     var isShareDialogRaised by mutableStateOf(false)
     var isAddPlayerDialogRaised by mutableStateOf(false)
-    var isFabledEnabled by mutableStateOf(false)
     var isJinxesDialogRaised by mutableStateOf(false)
     var targetDeletePlayer by mutableStateOf<Player?>(null)
     var targetEditPlayer by mutableStateOf<Player?>(null)
@@ -192,6 +202,7 @@ fun rememberDialogState(): DialogState {
 private fun LandscapeLayout(
     state: GameState,
     dialogState: DialogState,
+    showStoryteller: Boolean,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
@@ -212,7 +223,7 @@ private fun LandscapeLayout(
                 .padding(8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            PlayersWheelSection(state, dialogState, onReorderPlayers, onDeleteToken, onPositionChanged)
+            PlayersWheelSection(state, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
         }
 
         Column(
@@ -235,6 +246,7 @@ private fun LandscapeLayout(
 private fun PortraitLayout(
     state: GameState,
     dialogState: DialogState,
+    showStoryteller: Boolean,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
@@ -259,7 +271,7 @@ private fun PortraitLayout(
         TopButtonsSection(state, dialogState, onCard, onPositionModeChanged, onLobby)
             OnlineNotice(onlineNotice, onRoles)
         Spacer(Modifier.height(20.dp))
-        PlayersWheelSection(state, dialogState, onReorderPlayers, onDeleteToken, onPositionChanged)
+        PlayersWheelSection(state, dialogState, showStoryteller, onReorderPlayers, onDeleteToken, onPositionChanged)
         Spacer(Modifier.height(20.dp))
         MiddleSection(state, dialogState, isLandscape = false, onChangeBluffs)
         Spacer(Modifier.height(8.dp))
@@ -295,9 +307,8 @@ private fun TopButtonsSection(
 
     TopButtonsRow(
         sceneryRoles = state.scenery?.roles,
-        fabledEnabled = dialogState.isFabledEnabled,
         positionMode = state.freePosition,
-        onFabledClicked = { dialogState.isFabledEnabled = !dialogState.isFabledEnabled },
+        iconTint = if (state.currentPhase.isNight) Color.White else DarkPurple,
         onEditClicked = { dialogState.isEditDialogRaised = true },
         onMemoClicked = { dialogState.isMemoDialogRaised = true },
         onShareClicked = { dialogState.isShareDialogRaised = true },
@@ -350,6 +361,7 @@ private fun rememberMenuItems(
 private fun PlayersWheelSection(
     state: GameState,
     dialogState: DialogState,
+    showStoryteller: Boolean,
     onReorderPlayers: (List<Player>) -> Unit,
     onDeleteToken: (Player, Int) -> Unit,
     onPositionChanged: (Player, Float, Float) -> Unit,
@@ -360,7 +372,7 @@ private fun PlayersWheelSection(
                 .fillMaxWidth()
                 .aspectRatio(1f),
             players = state.players,
-            fabledEnabled = dialogState.isFabledEnabled,
+            fabledEnabled = showStoryteller,
             fabled = state.fabled,
             freePositionMode = state.freePosition,
             onClick = { dialogState.targetEditPlayer = it },

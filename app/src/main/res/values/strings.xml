@@ -911,4 +911,11 @@
     <string name="text_online_offline_queued">No connection. The players will get this once it is back</string>
     <string name="text_online_sending">Sending to the players…</string>
     <string name="text_online_ready">The roles are ready. Tap to send them</string>
+    <string name="text_settings">Settings</string>
+    <string name="text_show_storyteller">Show the Storyteller</string>
+    <string name="text_keep_screen_on">Keep the screen on during a game</string>
+    <string name="text_online_game">Online game</string>
+    <string name="text_wiki">Wiki</string>
+    <string name="text_wiki_main">Main page</string>
+    <string name="text_server_address_missing">Set the server address in the settings</string>
 </resources>

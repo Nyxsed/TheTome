@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.nyxsed.thetome.core.domain.models.*
 import ru.nyxsed.thetome.core.domain.online.OnlineSession
+import ru.nyxsed.thetome.core.domain.repository.AppSettingsRepository
 import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
 import ru.nyxsed.thetome.features.deal.presentation.OnlineProblem
 import ru.nyxsed.thetome.features.deal.presentation.onlineNotice
@@ -31,7 +32,11 @@ class GameViewModel @Inject constructor(
     private val roleDistributionUseCase: RoleDistributionUseCase,
     onlineSession: OnlineSession,
     roleCards: RoleCardFactory,
+    appSettings: AppSettingsRepository,
 ) : ViewModel() {
+
+    val showStoryteller: StateFlow<Boolean> = appSettings.showStoryteller
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
 
     val _state = MutableStateFlow(GameState(null))
     val state = _state.asStateFlow()
