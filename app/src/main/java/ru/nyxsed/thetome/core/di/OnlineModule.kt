@@ -47,5 +47,6 @@ object OnlineModule {
         games: GameStateRepository,
         rooms: OnlineRoomRepository,
         settings: OnlineSettingsRepository,
-    ): OnlineSession = OnlineSession(games, rooms, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        cards: RoleCardFactory,
+    ): OnlineSession = OnlineSession(games, rooms, settings, cards, CoroutineScope(SupervisorJob() + Dispatchers.Default))
 }

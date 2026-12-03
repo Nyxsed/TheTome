@@ -22,6 +22,8 @@ import org.junit.Before
 import org.junit.Test
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Player
+import ru.nyxsed.thetome.core.domain.models.Role
+import ru.nyxsed.thetome.core.domain.models.Scenery
 import ru.nyxsed.thetome.core.domain.models.online.EndReason
 import ru.nyxsed.thetome.core.domain.models.online.LobbyPlayer
 import ru.nyxsed.thetome.core.domain.models.online.OnlineException
@@ -30,9 +32,11 @@ import ru.nyxsed.thetome.core.domain.models.online.PublishedRound
 import ru.nyxsed.thetome.core.domain.models.online.RoleCard
 import ru.nyxsed.thetome.core.domain.models.online.RoomEvent
 import ru.nyxsed.thetome.core.domain.models.online.RoundOutbox
+import ru.nyxsed.thetome.core.domain.models.online.ScriptCard
 import ru.nyxsed.thetome.core.domain.repository.GameStateRepository
 import ru.nyxsed.thetome.core.domain.repository.OnlineRoomRepository
 import ru.nyxsed.thetome.core.domain.repository.OnlineSettingsRepository
+import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -65,6 +69,12 @@ private class FakeSettings(room: OnlineRoom?) : OnlineSettingsRepository {
     }
 }
 
+private object FakeCards : RoleCardFactory {
+    override val locale = "en"
+    override fun card(role: Role) = error("not used by the session")
+    override fun script(scenery: Scenery) = ScriptCard(locale, "script-${scenery.sceneryNameRes}", null, emptyList())
+}
+
 /** A server that records commands. [failures] are thrown by the next commands, one each. */
 private class FakeServer : OnlineRoomRepository {
     val log = CopyOnWriteArrayList<String>()
@@ -91,6 +101,8 @@ private class FakeServer : OnlineRoomRepository {
     override suspend fun removePlayer(room: OnlineRoom, playerId: String) = command("remove $playerId")
     override suspend fun setSeating(room: OnlineRoom, playerIds: List<String>) = command("seating $playerIds")
     override suspend fun closeRoom(room: OnlineRoom) = command("close")
+    override suspend fun putScript(room: OnlineRoom, script: ScriptCard) = command("script ${script.name}")
+
     override suspend fun putRound(room: OnlineRoom, round: PublishedRound) {
         command("put")
         rounds += round
@@ -118,7 +130,7 @@ class OnlineSessionTest {
 
     @Before
     fun start() {
-        session = OnlineSession(games, server, settings, scope, retryDelayMillis = 20) { "round-${ids.incrementAndGet()}" }
+        session = OnlineSession(games, server, settings, FakeCards, scope, retryDelayMillis = 20) { "round-${ids.incrementAndGet()}" }
     }
 
     @After
@@ -148,6 +160,33 @@ class OnlineSessionTest {
     private fun commands() = server.log.filterNot { it.startsWith("seating") }
 
     private suspend fun delivered() = settings.outbox.first { it.round?.isDelivered == true }
+
+    @Test
+    fun `the scenario is sent when it changes and after a reconnection`() = run {
+        connect("a")
+        games.updateGameState { it.copy(scenery = Scenery(sceneryNameRes = 1, roles = emptyList())) }
+        until { commands() == listOf("script script-1") }
+
+        games.updateGameState { it.copy(scenery = Scenery(sceneryNameRes = 2, roles = emptyList())) }
+        until { commands().size == 2 }
+        goOffline()
+        connect("a")
+
+        until { commands().size == 3 }
+        assertEquals(listOf("script script-1", "script script-2", "script script-2"), commands())
+    }
+
+    @Test
+    fun `a failed scenario is sent again`() = run {
+        connect("a")
+        server.failures += "network"
+
+        games.updateGameState { it.copy(scenery = Scenery(sceneryNameRes = 1, roles = emptyList())) }
+
+        until { commands().size == 2 }
+        settle()
+        assertEquals(listOf("script script-1", "script script-1"), commands())
+    }
 
     @Test
     fun `players take seats without any screen`() = run {

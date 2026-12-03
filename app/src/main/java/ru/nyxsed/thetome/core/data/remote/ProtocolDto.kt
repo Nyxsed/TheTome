@@ -19,6 +19,15 @@ data class CreateRoomResponse(val roomCode: String, val hostToken: String, val j
 data class SeatingRequest(val playerIds: List<String>, val protocolVersion: Int = PROTOCOL_VERSION)
 
 @Serializable
+data class ScriptRequest(
+    val locale: String,
+    val name: String,
+    val wikiUrl: String?,
+    val roles: List<RoleCard>,
+    val protocolVersion: Int = PROTOCOL_VERSION,
+)
+
+@Serializable
 data class RoundRequest(
     val roundId: String,
     val locale: String,

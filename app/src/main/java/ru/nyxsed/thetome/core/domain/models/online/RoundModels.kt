@@ -15,6 +15,16 @@ data class RoleCard(
     override fun toString() = "RoleCard(hidden)"
 }
 
+/** Every role of the scenario. Players may read it at any time, it is the same for all of them. */
+@Serializable
+data class ScriptCard(
+    val locale: String,
+    val name: String,
+    /** The page of the scenario on the wiki in the same language. */
+    val wikiUrl: String?,
+    val roles: List<RoleCard>,
+)
+
 /** What the host has pressed "send" for. Later edits of the grimoire don't change it. */
 @Serializable
 data class PublishedRound(

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.data.SceneryProvider
 import ru.nyxsed.thetome.core.domain.models.Scenery
+import ru.nyxsed.thetome.core.domain.online.wikiPageUrl
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 
 /** Every scenery, a tap shows its roles and the link to its wiki page. */
@@ -29,9 +30,7 @@ fun SceneryReferenceScreen(onBackClicked: () -> Unit) {
     val wikiUrl = stringResource(R.string.url_wiki)
     val openWiki = { page: String ->
         // fails on a device without a browser, there is nothing to open then
-        // both wikis title the page "Sects & Violets", unlike the name shown in the app
-        val title = page.replace(" and ", " & ").replace("&", "%26").replace(" ", "_")
-        runCatching { uriHandler.openUri(wikiUrl + title) }
+        runCatching { uriHandler.openUri(wikiPageUrl(wikiUrl, page)) }
         Unit
     }
 

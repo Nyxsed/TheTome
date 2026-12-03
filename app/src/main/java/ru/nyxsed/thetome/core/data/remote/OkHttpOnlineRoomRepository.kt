@@ -27,6 +27,7 @@ import ru.nyxsed.thetome.core.domain.models.online.OnlineException
 import ru.nyxsed.thetome.core.domain.models.online.OnlineRoom
 import ru.nyxsed.thetome.core.domain.models.online.PublishedRound
 import ru.nyxsed.thetome.core.domain.models.online.RoomEvent
+import ru.nyxsed.thetome.core.domain.models.online.ScriptCard
 import ru.nyxsed.thetome.core.domain.repository.OnlineRoomRepository
 import java.io.IOException
 import kotlin.coroutines.resume
@@ -59,6 +60,11 @@ class OkHttpOnlineRoomRepository(
 
     override suspend fun closeRoom(room: OnlineRoom) {
         execute(hostRequest(room, "").delete())
+    }
+
+    override suspend fun putScript(room: OnlineRoom, script: ScriptCard) {
+        val body = json.encodeToString(ScriptRequest(script.locale, script.name, script.wikiUrl, script.roles))
+        execute(hostRequest(room, "/script").put(body.toJsonBody()))
     }
 
     override suspend fun putRound(room: OnlineRoom, round: PublishedRound) {

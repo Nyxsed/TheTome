@@ -28,6 +28,7 @@ import ru.nyxsed.thetome.core.domain.models.online.RoundOutbox
 import ru.nyxsed.thetome.core.domain.repository.GameStateRepository
 import ru.nyxsed.thetome.core.domain.repository.OnlineRoomRepository
 import ru.nyxsed.thetome.core.domain.repository.OnlineSettingsRepository
+import ru.nyxsed.thetome.core.domain.repository.RoleCardFactory
 import java.util.UUID
 
 enum class ConnectionState {
@@ -50,13 +51,14 @@ data class SessionState(
 
 /**
  * The online side of the current game, one for the whole app: a single host connection, seats
- * that follow the room, and delivery of what the host has sent once the network allows it.
+ * that follow the room, the scenario for the players, and delivery of what the host has sent once the network allows it.
  * It works whatever screen is open.
  */
 class OnlineSession(
     private val games: GameStateRepository,
     private val rooms: OnlineRoomRepository,
     private val settings: OnlineSettingsRepository,
+    private val cards: RoleCardFactory,
     private val scope: CoroutineScope,
     private val retryDelayMillis: Long = 5_000,
     private val newRoundId: () -> String = { UUID.randomUUID().toString() },
@@ -79,6 +81,7 @@ class OnlineSession(
     init {
         scope.launch { runConnection() }
         scope.launch { keepSeatsInSync() }
+        scope.launch { keepScriptSent() }
         scope.launch { settings.outbox.collect { outbox -> _state.update { it.copy(outbox = outbox) } } }
         scope.launch { runDelivery() }
     }
@@ -149,6 +152,31 @@ class OnlineSession(
         games.updateGameState { it.copy(players = transform(it.players.orEmpty())) }
     }
 
+    // ---- script ----
+
+    /** Sends the scenario on every connection and when it changes. */
+    private suspend fun keepScriptSent() {
+        val sceneries = games.loadGameState().map { it?.scenery }.distinctUntilChanged()
+        combine(sceneries, state) { scenery, session ->
+            val room = session.room.takeIf { session.connection == ConnectionState.CONNECTED }
+            if (room != null && scenery != null) room to scenery else null
+        }
+            .distinctUntilChanged()
+            .collectLatest { target ->
+                val (room, scenery) = target ?: return@collectLatest
+                val script = cards.script(scenery)
+                while (true) {
+                    try {
+                        rooms.putScript(room, script)
+                        break
+                    } catch (e: OnlineException) {
+                        if (e.code in REFUSALS) break
+                        delay(retryDelayMillis)
+                    }
+                }
+            }
+    }
+
     // ---- delivery ----
 
     private suspend fun runDelivery() {
@@ -190,7 +218,7 @@ class OnlineSession(
                 if (round != null) replaceRound(round, round.copy(roundId = newRoundId()))
 
             // sending the same content again can't help
-            OnlineException.INVALID_ROLE, OnlineException.BAD_REQUEST, OnlineException.UNSUPPORTED_PROTOCOL ->
+            in REFUSALS ->
                 if (round != null) replaceRound(round, round.copy(failure = e.code))
 
             // no network, a limit, a player who has just left: try again later
@@ -276,5 +304,14 @@ class OnlineSession(
         } finally {
             closing.value = false
         }
+    }
+
+    private companion object {
+        /** Error codes that mean the content will never be accepted. */
+        val REFUSALS = setOf(
+            OnlineException.INVALID_ROLE,
+            OnlineException.BAD_REQUEST,
+            OnlineException.UNSUPPORTED_PROTOCOL,
+        )
     }
 }
