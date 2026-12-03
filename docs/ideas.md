@@ -15,7 +15,7 @@
 
 ## 1. Порядок ночи
 
-У роли одно поле `nightPriority`, а порядок первой и остальных ночей в игре различается. Разделить на `firstNightPriority` и `otherNightPriority` и сверить с официальным листом (возможный источник — папка `resources` в [botc-release](https://github.com/ThePandemoniumInstitute/botc-release), содержимое не проверялось).
+У роли одно поле `nightPriority`, а порядок первой и остальных ночей в игре различается. Разделить на `firstNightPriority` и `otherNightPriority` и сверить с официальным листом (источник — `resources/data/nightsheet.json` в [botc-release](https://github.com/ThePandemoniumInstitute/botc-release)).
 
 ## Остатки сделанных задач
 
@@ -89,24 +89,97 @@
 
 **Решено:** нужен. Главные вопросы — роли, их жетоны и сглазы.
 
-**Формат** ([botc-release](https://github.com/ThePandemoniumInstitute/botc-release), [схема](https://github.com/ThePandemoniumInstitute/botc-release/blob/main/script-schema.json)):
-- JSON-массив: объект `_meta` (название, автор и др.) и роли.
-- Официальная роль — строка-id (`"washerwoman"`).
-- Своя роль — объект: `id`, `name`, `team`, `ability`, `firstNight`, `otherNight`, напоминания, `reminders`, `jinxes` и др.
-- Сглаз: `{ "id": ..., "reason": ... }` внутри роли.
+**Нужно поддержать скрипты с** [Script Tool](https://script.bloodontheclocktower.com/), [botchomebrew.wiki](https://botchomebrew.wiki/) ([список](https://botchomebrew.wiki/scripts)), [clockipedia](https://clockipedia.com/scripts.html?script=buyers-remorse), [botcscriptorium](https://botcscriptorium.com/directory/).
 
-**Что мешает сейчас.**
-- Роли и сценарии зашиты в код (`RoleProvider`, `SceneryProvider`), около 120 ролей, включая странников и сказочников. Части официальных нет.
-- У роли нет строкового id — нужна таблица соответствия официальным.
-- Тексты и иконки — id ресурсов Android, а у своих ролей это строки и URL. Это меняет модели `Role`, `Token`, `Jinx` и формат сохранения; старые сохранения не должны ломаться.
-- Эти же модели используются в онлайн-режиме и в передаче карточек через маршруты навигации.
-- В `JinxProvider` часть сглазов закомментирована, потому что нет ролей.
+**Не проверено:** Script Tool, clockipedia, botcscriptorium и список botchomebrew прочитать не удалось (страницы грузятся скриптами). Взять по экспортированному JSON с каждого и сверить расширения формата.
 
-**Предложение по этапам.**
-1. Строковые id ролей.
-2. Импорт сценариев только из имеющихся ролей, с понятным списком недостающих.
-3. Добавить недостающие официальные роли: способности, жетоны, действия, порядок ночи, сглазы, переводы.
-4. Свои (homebrew) роли из JSON.
+### Внешний формат
+
+Основа — [botc-release](https://github.com/ThePandemoniumInstitute/botc-release), [схема](https://github.com/ThePandemoniumInstitute/botc-release/blob/main/script-schema.json). Сценарий — JSON-массив из таких элементов:
+- `_meta`: `name` (обязательно), `author`, `logo`, `background`, `almanac`, `hideTitle`, `bootlegger`, `firstNight` и `otherNight` (свой порядок ночи списком id);
+- строка-id официальной роли (`"washerwoman"`);
+- объект своей роли: `id`, `name`, `team`, `ability` (обязательно), `image` (URL или 1–3 URL по сторонам), `firstNight`, `otherNight` (0 — не просыпается), `firstNightReminder`, `otherNightReminder`, `reminders`, `remindersGlobal`, `setup`, `flavor`, `edition`, `jinxes` (`{ "id", "reason" }`), `special`;
+- устаревшая форма `{"id": "..."}`.
+
+В `resources/data` лежат `roles.json` (без картинок и порядка ночи) и `nightsheet.json` (порядок ночи).
+
+### Сравнение с нашими моделями
+
+**Не хватает:** строкового id; текстов строками; картинок по URL и по сторонам; типа `loric`; раздельного порядка первой и остальных ночей; глобальных жетонов; `setup`, `flavor`, `edition`; сглазов своих ролей; `special` (сейчас только `allowMultipleRoles` на всю партию); полей `_meta`, кроме названия и значка.
+
+**У нас развито сильнее:**
+- подсказки на подготовку и день, а не только на ночи;
+- у жетона своя иконка;
+- два языка (в схеме один язык на файл);
+- механика: посмертные способности, пьянство и отравление, скрытые роли, конец игры — из JSON её не получить;
+- `maxPlayers` у сценария.
+
+### Что мешает сейчас
+
+- Роли и сценарии зашиты в код: `RoleProvider` (121 роль), `TokenProvider` (105 жетонов), `SceneryProvider` (9 сценариев), `JinxProvider` (23 активных сглаза, остальные закомментированы, потому что нет ролей).
+- Роли сравниваются по `roleName` (id ресурса Android).
+- Поведение привязано к конкретным объектам: `AfterDeath`, `Impairment`, `DealRules`, `GameEndRules`.
+- Эти же модели используются в сохранениях, журнале, онлайн-режиме и в передаче карточек через маршруты навигации.
+
+### Хранение (предложение)
+
+Встроенные данные — JSON в `assets` (`roles.json`, `scripts/*.json`, `jinxes.json`), импортированные — в файлах приложения или Room. Модель общая:
+
+```kotlin
+data class Role(
+    val id: String,                       // "washerwoman"
+    val team: Team,                       // + LORIC
+    val name: LocalizedText,              // {"en": ..., "ru": ...}
+    val ability: LocalizedText,
+    val images: List<ImageRef>,           // Builtin("washerwoman") или Url
+    val firstNight: Double = 0.0,
+    val otherNight: Double = 0.0,
+    val hints: Map<GamePhase, LocalizedText>,
+    val reminders: List<Reminder>,
+    val setup: Boolean = false,
+    val flavor: LocalizedText? = null,
+    val edition: String? = null,
+    val special: List<Special> = emptyList(),
+    val afterDeath: AfterDeath = AfterDeath.NEVER,   // наше расширение
+)
+
+data class Reminder(
+    val text: LocalizedText,
+    val isGlobal: Boolean = false,
+    val effect: ReminderEffect? = null,   // DRUNK, POISONED, SOBER, HAS_ABILITY...
+)
+
+data class Script(
+    val id: String,
+    val meta: ScriptMeta,                 // поля _meta + maxPlayers
+    val roleIds: List<String>,
+)
+
+data class Jinx(val first: String, val second: String, val reason: LocalizedText)
+```
+
+- Внешний формат читать отдельными DTO и преобразовывать в нашу модель.
+- Эффект жетона хранить полем: сейчас пьянство определяется по `R.string.token_drunk`.
+- Id взять из имён иконок, они почти совпадают с официальными (явное расхождение — `big_wig`); остальные сверить.
+- Старые сохранения хранят роли целиком с именами ресурсов — нужна миграция.
+- Копию роли в сохранении оставить, чтобы удаление сценария не ломало партию.
+- Онлайн: `RoleCard.key` берётся из имени иконки, своим ролям понадобится URL картинки. Сервер `thetome-server` не смотрели.
+
+### Что учесть при импорте
+
+- Читать мягко: в примере с [botchomebrew](https://botchomebrew.wiki/s/phantasmal-flames) 3 роли и `_meta`, а схема требует минимум 5 элементов.
+- Неизвестные поля пропускать.
+- Id перед сравнением нормализовать: в старых файлах возможны `_` и `-` (не проверено).
+- У своих ролей не будет подсказок на подготовку и день и механики после смерти.
+- Проверить, не `loric` ли `bootlegger`, `bigwig`, `tor` и похожие, записанные у нас как `FABLED`.
+
+### Этапы (предложение)
+
+1. Строковые id ролей и раздельный порядок ночей (пункт 1).
+2. Перенос данных в JSON и миграция сохранений.
+3. Импорт сценариев только из имеющихся ролей, с понятным списком недостающих.
+4. Добавить недостающие официальные роли: способности, жетоны, действия, порядок ночи, сглазы, переводы.
+5. Свои (homebrew) роли: картинки по URL, сглазы, `special`.
 
 ## 12. QR-код
 
