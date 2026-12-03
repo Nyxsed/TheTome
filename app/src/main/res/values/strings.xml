@@ -917,7 +917,10 @@
     <string name="text_show_storyteller">Show the Storyteller</string>
     <string name="text_keep_screen_on">Keep the screen on during a game</string>
     <string name="text_online_game">Online game</string>
-    <string name="text_wiki">Wiki</string>
+    <string name="text_references">References</string>
+    <string name="text_role_reference">Role reference</string>
+    <string name="text_scenery_reference">Scenery reference</string>
+    <string name="text_open_wiki">Open on the wiki</string>
     <string name="text_wiki_main">Main page</string>
     <string name="text_server_address_missing">Set the server address in the settings</string>
     <string name="settings_coffee_title">Buy me a coffee!</string>

@@ -33,6 +33,8 @@ import ru.nyxsed.thetome.features.game.presentation.GameScreen
 import ru.nyxsed.thetome.features.journal.presentation.JournalScreen
 import ru.nyxsed.thetome.features.lobby.presentation.LobbyScreen
 import ru.nyxsed.thetome.features.pickrole.presentation.PickRoleScreen
+import ru.nyxsed.thetome.features.reference.presentation.RoleReferenceScreen
+import ru.nyxsed.thetome.features.reference.presentation.SceneryReferenceScreen
 import ru.nyxsed.thetome.features.settings.presentation.SettingsScreen
 import ru.nyxsed.thetome.features.start.presentation.StartScreen
 
@@ -79,7 +81,17 @@ fun AppNavHost(
                 )
             }
             composable("app_settings") {
-                AppSettingsScreen(onBackClicked = { navController.popBackStack() })
+                AppSettingsScreen(
+                    onBackClicked = { navController.popBackStack() },
+                    onRoleReferenceClicked = { navController.navigate("role_reference") { launchSingleTop = true } },
+                    onSceneryReferenceClicked = { navController.navigate("scenery_reference") { launchSingleTop = true } },
+                )
+            }
+            composable("role_reference") {
+                RoleReferenceScreen(onBackClicked = { navController.popBackStack() })
+            }
+            composable("scenery_reference") {
+                SceneryReferenceScreen(onBackClicked = { navController.popBackStack() })
             }
             composable("lobby") {
                 LobbyScreen(
@@ -150,7 +162,7 @@ fun AppNavHost(
         }
 
         // the same corner on every screen, drawn over its content
-        if (route != null && route != "app_settings") {
+        if (route != null && route !in listOf("app_settings", "role_reference", "scenery_reference")) {
             AppSettingsButton(
                 tint = if (route == "game" && isGameAtNight) Color.White else DarkPurple,
                 onClick = { navController.navigate("app_settings") { launchSingleTop = true } },

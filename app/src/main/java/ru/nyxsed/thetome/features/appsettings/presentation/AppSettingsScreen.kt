@@ -11,7 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -29,18 +28,13 @@ import ru.nyxsed.thetome.ui.theme.DarkPurple
 fun AppSettingsScreen(
     viewModel: AppSettingsViewModel = hiltViewModel(),
     onBackClicked: () -> Unit,
+    onRoleReferenceClicked: () -> Unit,
+    onSceneryReferenceClicked: () -> Unit,
 ) {
     val showStoryteller by viewModel.showStoryteller.collectAsState()
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
     val dayTimerMinutes by viewModel.dayTimerMinutes.collectAsState()
     val serverUrl by viewModel.serverUrl.collectAsState()
-    val uriHandler = LocalUriHandler.current
-    val wikiUrl = stringResource(R.string.url_wiki)
-    val openWiki = { page: String ->
-        // fails on a device without a browser, there is nothing to open then
-        runCatching { uriHandler.openUri(wikiUrl + page.replace(" ", "_")) }
-        Unit
-    }
 
     GameScreenBackground(null)
 
@@ -85,13 +79,10 @@ fun AppSettingsScreen(
             SectionTitle(R.string.text_online_game)
             ServerAddressField(serverUrl, viewModel::changeServerUrl)
 
-            SectionTitle(R.string.text_wiki)
+            SectionTitle(R.string.text_references)
             Column {
-                WikiLink(stringResource(R.string.text_wiki_main)) { openWiki("") }
-                viewModel.listScenery.forEach { scenery ->
-                    val name = stringResource(scenery.sceneryNameRes)
-                    WikiLink(name) { openWiki(name) }
-                }
+                ReferenceLink(R.string.text_role_reference, onRoleReferenceClicked)
+                ReferenceLink(R.string.text_scenery_reference, onSceneryReferenceClicked)
             }
 
             CoffeeButton()
@@ -191,11 +182,11 @@ private fun ServerAddressField(serverUrl: String, onServerUrlChanged: (String) -
 }
 
 @Composable
-private fun WikiLink(title: String, onClick: () -> Unit) {
+private fun ReferenceLink(titleRes: Int, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
         colors = ButtonDefaults.textButtonColors(contentColor = DarkPurple)
     ) {
-        Text(title, fontSize = 16.sp)
+        Text(stringResource(titleRes), fontSize = 16.sp)
     }
 }

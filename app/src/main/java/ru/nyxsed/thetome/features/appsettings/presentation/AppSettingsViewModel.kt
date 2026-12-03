@@ -9,17 +9,13 @@ import ru.nyxsed.thetome.core.domain.online.ServerAddress
 import ru.nyxsed.thetome.core.domain.repository.AppSettingsRepository
 import ru.nyxsed.thetome.core.domain.repository.OnlineSettingsRepository
 import ru.nyxsed.thetome.core.domain.timer.DayTimer
-import ru.nyxsed.thetome.core.domain.usecase.GetListSceneryUseCase
 import javax.inject.Inject
 
 @HiltViewModel
 class AppSettingsViewModel @Inject constructor(
     private val appSettings: AppSettingsRepository,
     private val onlineSettings: OnlineSettingsRepository,
-    getListSceneryUseCase: GetListSceneryUseCase,
 ) : ViewModel() {
-
-    val listScenery = getListSceneryUseCase()
 
     val showStoryteller = appSettings.showStoryteller
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
