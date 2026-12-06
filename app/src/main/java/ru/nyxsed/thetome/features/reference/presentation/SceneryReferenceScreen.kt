@@ -1,9 +1,13 @@
 package ru.nyxsed.thetome.features.reference.presentation
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -21,8 +25,9 @@ import ru.nyxsed.thetome.core.data.SceneryProvider
 import ru.nyxsed.thetome.core.domain.models.Scenery
 import ru.nyxsed.thetome.core.domain.online.wikiPageUrl
 import ru.nyxsed.thetome.ui.theme.DarkPurple
+import ru.nyxsed.thetome.ui.theme.ScreenCard
 
-/** Every scenery, a tap shows its roles and the link to its wiki page. */
+/** Every scenery, a tap shows its roles and each entry links to its wiki page. */
 @Composable
 fun SceneryReferenceScreen(onBackClicked: () -> Unit) {
     var expandedName by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -41,15 +46,11 @@ fun SceneryReferenceScreen(onBackClicked: () -> Unit) {
         SceneryProvider.allScenery.forEach { scenery ->
             val expanded = expandedName == scenery.sceneryNameRes
             item(key = "scenery${scenery.sceneryNameRes}") {
-                SceneryRow(scenery) {
+                SceneryRow(scenery, expanded) {
                     expandedName = if (expanded) null else scenery.sceneryNameRes
                 }
             }
             if (expanded) {
-                item(key = "wiki${scenery.sceneryNameRes}") {
-                    val name = stringResource(scenery.sceneryNameRes)
-                    WikiLink(stringResource(R.string.text_open_wiki)) { openWiki(name) }
-                }
                 roleItems(scenery.roles, keyPrefix = "${scenery.sceneryNameRes}:")
             }
         }
@@ -57,22 +58,41 @@ fun SceneryReferenceScreen(onBackClicked: () -> Unit) {
 }
 
 @Composable
-private fun SceneryRow(scenery: Scenery, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun SceneryRow(scenery: Scenery, expanded: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = ScreenCard,
     ) {
-        Icon(
-            painter = painterResource(scenery.iconRes),
-            contentDescription = null,
-            modifier = Modifier.size(40.dp),
-            tint = Color.Unspecified
-        )
-        Spacer(Modifier.width(16.dp))
-        Text(stringResource(scenery.sceneryNameRes), fontSize = 18.sp, color = Color.Black)
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(scenery.iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp),
+                tint = Color.Unspecified
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = stringResource(scenery.sceneryNameRes),
+                fontSize = 18.sp,
+                color = Color.Black,
+                modifier = Modifier.weight(1f)
+            )
+            WikiTextButton(stringResource(scenery.sceneryNameRes))
+            Icon(
+                imageVector = if (expanded) {
+                    Icons.Filled.KeyboardArrowUp
+                } else {
+                    Icons.Filled.KeyboardArrowDown
+                },
+                contentDescription = null,
+                tint = DarkPurple
+            )
+        }
     }
 }
 

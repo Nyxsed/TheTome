@@ -904,7 +904,7 @@
     <string name="text_references">Справочники</string>
     <string name="text_role_reference">Справочник ролей</string>
     <string name="text_scenery_reference">Справочник сценариев</string>
-    <string name="text_open_wiki">Открыть на вики</string>
+    <string name="text_wiki">Вики</string>
     <string name="text_wiki_main">Главная страница</string>
     <string name="text_server_address_missing">Укажите адрес сервера в настройках</string>
     <string name="settings_coffee_title">Купи мне кофе!</string>

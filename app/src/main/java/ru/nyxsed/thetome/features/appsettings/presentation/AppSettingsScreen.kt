@@ -1,15 +1,19 @@
 package ru.nyxsed.thetome.features.appsettings.presentation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -23,6 +27,7 @@ import ru.nyxsed.thetome.core.domain.timer.DayTimer
 import ru.nyxsed.thetome.core.presentation.components.GameScreenBackground
 import ru.nyxsed.thetome.features.game.presentation.components.PlainIconButton
 import ru.nyxsed.thetome.ui.theme.DarkPurple
+import ru.nyxsed.thetome.ui.theme.ScreenCard
 
 @Composable
 fun AppSettingsScreen(
@@ -47,7 +52,7 @@ fun AppSettingsScreen(
                     .asPaddingValues()
             )
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
@@ -56,7 +61,10 @@ fun AppSettingsScreen(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 PlainIconButton(
                     onClick = onBackClicked,
                     icon = {
@@ -72,27 +80,52 @@ fun AppSettingsScreen(
                 Text(stringResource(R.string.text_settings), fontSize = 22.sp, color = Color.Black)
             }
 
-            SettingSwitch(R.string.text_show_storyteller, showStoryteller, viewModel::setShowStoryteller)
-            SettingSwitch(R.string.text_keep_screen_on, keepScreenOn, viewModel::setKeepScreenOn)
-            DayTimerSetting(dayTimerMinutes, viewModel::setDayTimerMinutes)
+            SettingsCard {
+                SettingSwitch(R.string.text_show_storyteller, showStoryteller, viewModel::setShowStoryteller)
+                SettingSwitch(R.string.text_keep_screen_on, keepScreenOn, viewModel::setKeepScreenOn)
+                DayTimerSetting(dayTimerMinutes, viewModel::setDayTimerMinutes)
+            }
 
             SectionTitle(R.string.text_online_game)
+
             ServerAddressField(serverUrl, viewModel::changeServerUrl)
 
             SectionTitle(R.string.text_references)
-            Column {
-                ReferenceLink(R.string.text_role_reference, onRoleReferenceClicked)
-                ReferenceLink(R.string.text_scenery_reference, onSceneryReferenceClicked)
-            }
+
+            ReferenceButton(R.string.text_role_reference, onRoleReferenceClicked)
+            ReferenceButton(R.string.text_scenery_reference, onSceneryReferenceClicked)
+
+            Spacer(Modifier.height(4.dp))
 
             CoffeeButton()
         }
     }
 }
 
+/** A group of settings on one light card. */
+@Composable
+private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = ScreenCard,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            content = content
+        )
+    }
+}
+
 @Composable
 private fun SectionTitle(textRes: Int) {
-    Text(stringResource(textRes), fontSize = 18.sp, color = DarkPurple)
+    Text(
+        text = stringResource(textRes),
+        fontSize = 18.sp,
+        color = DarkPurple,
+        modifier = Modifier.padding(start = 4.dp)
+    )
 }
 
 @Composable
@@ -121,10 +154,8 @@ private fun SettingSwitch(textRes: Int, checked: Boolean, onCheckedChange: (Bool
 
 @Composable
 private fun DayTimerSetting(minutes: Int, onChange: (Int) -> Unit) {
-    val colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text = stringResource(R.string.text_day_timer),
@@ -132,23 +163,33 @@ private fun DayTimerSetting(minutes: Int, onChange: (Int) -> Unit) {
             color = Color.Black,
             modifier = Modifier.weight(1f)
         )
-        OutlinedButton(
-            onClick = { onChange(minutes - 1) },
-            enabled = minutes > DayTimer.MINUTES.first,
-            colors = colors,
-        ) { Text("−") }
+        StepperButton("−", enabled = minutes > DayTimer.MINUTES.first) { onChange(minutes - 1) }
         Text(
             text = minutes.toString(),
             fontSize = 18.sp,
             color = Color.Black,
             textAlign = TextAlign.Center,
-            modifier = Modifier.width(32.dp)
+            modifier = Modifier.width(36.dp)
         )
-        OutlinedButton(
-            onClick = { onChange(minutes + 1) },
-            enabled = minutes < DayTimer.MINUTES.last,
-            colors = colors,
-        ) { Text("+") }
+        StepperButton("+", enabled = minutes < DayTimer.MINUTES.last) { onChange(minutes + 1) }
+    }
+}
+
+/** A compact plus or minus with no frame around it. */
+@Composable
+private fun StepperButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            fontSize = 20.sp,
+            color = if (enabled) DarkPurple else Color.Gray.copy(alpha = 0.4f)
+        )
     }
 }
 
@@ -181,12 +222,30 @@ private fun ServerAddressField(serverUrl: String, onServerUrlChanged: (String) -
     )
 }
 
+/** A reference entry: the whole row is a button so it is easy to hit. */
 @Composable
-private fun ReferenceLink(titleRes: Int, onClick: () -> Unit) {
-    TextButton(
+private fun ReferenceButton(titleRes: Int, onClick: () -> Unit) {
+    Surface(
         onClick = onClick,
-        colors = ButtonDefaults.textButtonColors(contentColor = DarkPurple)
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = ScreenCard,
+        contentColor = DarkPurple,
     ) {
-        Text(stringResource(titleRes), fontSize = 16.sp)
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(titleRes),
+                fontSize = 16.sp,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
+        }
     }
 }
