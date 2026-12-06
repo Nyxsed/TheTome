@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,7 +32,15 @@ private val PanelShape = RoundedCornerShape(12.dp)
 /** The buttons of the voting in the colour of the rest of the game screen. */
 @Composable
 private fun VotingTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = DarkPurple), content = content)
+    MaterialTheme(
+        colorScheme = MaterialTheme.colorScheme.copy(
+            primary = DarkPurple,
+            onPrimary = Color.White,
+            // the panels lie right on the light day background
+            onSurface = Color.Black,
+        ),
+        content = content
+    )
 }
 
 /** A player without a name is told apart by the role, then by the seat number. */
@@ -56,6 +65,7 @@ fun DayVotingBar(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             shape = PanelShape,
+            color = Color.Transparent,
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp)) {
                 Row(
@@ -119,6 +129,7 @@ fun VotingPanel(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             shape = PanelShape,
+            color = Color.Transparent,
         ) {
             Column(
                 modifier = Modifier

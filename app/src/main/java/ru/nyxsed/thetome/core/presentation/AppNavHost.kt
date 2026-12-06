@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import android.app.Activity
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +40,6 @@ import ru.nyxsed.thetome.features.start.presentation.StartScreen
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    onExitApp: () -> Unit
 ) {
     // back to the game screen already open, otherwise a new one replacing the online screens
     val openGame = {
@@ -134,8 +132,13 @@ fun AppNavHost(
                     },
                     onNightChanged = { isGameAtNight = it },
                     onDoublePressBack = {
-                        onExitApp()
-    //                    navController.popBackStack()
+                        // the second back returns to the start screen instead of closing the app
+                        if (!navController.popBackStack("start", inclusive = false)) {
+                            navController.navigate("start") {
+                                popUpTo(0) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
                     }
                 )
             }

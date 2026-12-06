@@ -409,13 +409,15 @@ private fun TopButtonsSection(
         sceneryRoles = state.scenery?.roles,
         positionMode = state.freePosition,
         iconTint = if (state.currentPhase.isNight) Color.White else DarkPurple,
-        onEditClicked = { dialogState.isEditDialogRaised = true },
+        // in an online game the same button opens the room instead of the game settings
+        onEditClicked = {
+            if (state.isOnline) onLobby() else dialogState.isEditDialogRaised = true
+        },
         onMemoClicked = { dialogState.isMemoDialogRaised = true },
         onShareClicked = { dialogState.isShareDialogRaised = true },
         onAddPlayerClicked = { dialogState.isAddPlayerDialogRaised = true },
         onLockClicked = onPositionModeChanged,
         onJournalClicked = onJournal,
-        onLobbyClicked = if (state.isOnline) onLobby else null,
         menuItems = menuItems,
     )
 }
