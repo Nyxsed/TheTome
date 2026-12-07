@@ -63,7 +63,7 @@ class OkHttpOnlineRoomRepository(
     }
 
     override suspend fun putScript(room: OnlineRoom, script: ScriptCard) {
-        val body = json.encodeToString(ScriptRequest(script.locale, script.name, script.wikiUrl, script.roles))
+        val body = json.encodeToString(ScriptRequest(script.locale, script.name, script.wikiUrl, script.roles, script.translations))
         execute(hostRequest(room, "/script").put(body.toJsonBody()))
     }
 

@@ -2,7 +2,10 @@ package ru.nyxsed.thetome.core.domain.models.online
 
 import kotlinx.serialization.Serializable
 
-/** A role as the player's page shows it, with texts in the host's language. */
+/**
+ * A role as the player's page shows it: texts in the host's language, and [translations]
+ * into the other languages of the app, so every player reads the role in their own.
+ */
 @Serializable
 data class RoleCard(
     val key: String,
@@ -10,9 +13,16 @@ data class RoleCard(
     val ability: String,
     val team: String,
     val alignment: String? = null,
+    /** By locale, without the host's own one. */
+    val translations: Map<String, RoleText> = emptyMap(),
 ) {
     // roles must not end up in logs
     override fun toString() = "RoleCard(hidden)"
+}
+
+@Serializable
+data class RoleText(val name: String, val ability: String) {
+    override fun toString() = "RoleText(hidden)"
 }
 
 /** Every role of the scenario. Players may read it at any time, it is the same for all of them. */
@@ -23,7 +33,12 @@ data class ScriptCard(
     /** The page of the scenario on the wiki in the same language. */
     val wikiUrl: String?,
     val roles: List<RoleCard>,
+    /** By locale, without [locale] itself. */
+    val translations: Map<String, ScriptText> = emptyMap(),
 )
+
+@Serializable
+data class ScriptText(val name: String, val wikiUrl: String?)
 
 /** What the host has pressed "send" for. Later edits of the grimoire don't change it. */
 @Serializable

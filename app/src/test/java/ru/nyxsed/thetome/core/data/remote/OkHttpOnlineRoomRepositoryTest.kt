@@ -23,7 +23,10 @@ import ru.nyxsed.thetome.core.domain.models.online.OnlineException
 import ru.nyxsed.thetome.core.domain.models.online.OnlineRoom
 import ru.nyxsed.thetome.core.domain.models.online.PublishedRound
 import ru.nyxsed.thetome.core.domain.models.online.RoleCard
+import ru.nyxsed.thetome.core.domain.models.online.RoleText
 import ru.nyxsed.thetome.core.domain.models.online.RoomEvent
+import ru.nyxsed.thetome.core.domain.models.online.ScriptCard
+import ru.nyxsed.thetome.core.domain.models.online.ScriptText
 import java.util.concurrent.CopyOnWriteArrayList
 
 class OkHttpOnlineRoomRepositoryTest {
@@ -110,7 +113,7 @@ class OkHttpOnlineRoomRepositoryTest {
     fun `a round is sent in the protocol shape and can be dropped`() = run {
         answer(200, """{"protocolVersion":1,"roundId":"id","number":1,"revision":1}""")
         answer(204)
-        val card = RoleCard("icon_chef", "Повар", "Способность", "townsfolk")
+        val card = RoleCard("icon_chef", "Повар", "Способность", "townsfolk", translations = mapOf("en" to RoleText("Chef", "Ability")))
 
         repository.putRound(room, PublishedRound("K7MPQ", "id", "ru", mapOf("p_1" to card)))
         repository.dropRound(room)
@@ -119,10 +122,33 @@ class OkHttpOnlineRoomRepositoryTest {
         assertEquals("PUT /api/v1/rooms/K7MPQ/round HTTP/1.1", put.requestLine)
         assertEquals(
             """{"roundId":"id","locale":"ru","assignments":[{"playerId":"p_1","role":{"key":"icon_chef",""" +
-                """"name":"Повар","ability":"Способность","team":"townsfolk","alignment":null}}],"protocolVersion":1}""",
+                """"name":"Повар","ability":"Способность","team":"townsfolk","alignment":null,""" +
+                """"translations":{"en":{"name":"Chef","ability":"Ability"}}}}],"protocolVersion":1}""",
             put.body.readUtf8(),
         )
         assertEquals("DELETE /api/v1/rooms/K7MPQ/round HTTP/1.1", server.takeRequest().requestLine)
+    }
+
+    @Test
+    fun `a script is sent with its translations`() = run {
+        answer(204)
+        val script = ScriptCard(
+            locale = "ru",
+            name = "Сценарий",
+            wikiUrl = "https://ru.example/wiki",
+            roles = emptyList(),
+            translations = mapOf("en" to ScriptText("Script", "https://en.example/wiki")),
+        )
+
+        repository.putScript(room, script)
+
+        val put = server.takeRequest()
+        assertEquals("PUT /api/v1/rooms/K7MPQ/script HTTP/1.1", put.requestLine)
+        assertEquals(
+            """{"locale":"ru","name":"Сценарий","wikiUrl":"https://ru.example/wiki","roles":[],""" +
+                """"translations":{"en":{"name":"Script","wikiUrl":"https://en.example/wiki"}},"protocolVersion":1}""",
+            put.body.readUtf8(),
+        )
     }
 
     @Test

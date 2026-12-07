@@ -7,7 +7,7 @@ import ru.nyxsed.thetome.core.domain.models.online.ScriptCard
 
 /** Turns a role into the texts and the icon key the server delivers to a player. */
 interface RoleCardFactory {
-    /** "ru" or "en": the language of the texts of [card]. */
+    /** "ru" or "en": the language of the main texts of [card], the other one goes to its translations. */
     val locale: String
 
     fun card(role: Role): RoleCard

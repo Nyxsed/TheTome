@@ -2,6 +2,7 @@ package ru.nyxsed.thetome.core.data.remote
 
 import kotlinx.serialization.Serializable
 import ru.nyxsed.thetome.core.domain.models.online.RoleCard
+import ru.nyxsed.thetome.core.domain.models.online.ScriptText
 
 /*
  * Messages of the online protocol. The source of truth is docs/protocol.md
@@ -24,6 +25,7 @@ data class ScriptRequest(
     val name: String,
     val wikiUrl: String?,
     val roles: List<RoleCard>,
+    val translations: Map<String, ScriptText>,
     val protocolVersion: Int = PROTOCOL_VERSION,
 )
 
