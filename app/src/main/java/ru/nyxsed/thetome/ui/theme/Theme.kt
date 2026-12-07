@@ -1,57 +1,43 @@
 package ru.nyxsed.thetome.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+private val Parchment = Color(0xFFF7F0E1)
+private val Ink = Color(0xFF1C1721)
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+/** Always light and the same on every phone: the screens are drawn on parchment. */
+private val ParchmentColorScheme = lightColorScheme(
+    primary = DarkPurple,
     onPrimary = Color.White,
+    primaryContainer = Color(0xFFE4DDF0),
+    onPrimaryContainer = DarkPurple,
+    secondary = BrightPurple,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondaryContainer = Color(0xFFE4DDF0),
+    onSecondaryContainer = DarkPurple,
+    tertiary = BrightPurple,
+    background = Parchment,
+    onBackground = Ink,
+    surface = Parchment,
+    onSurface = Ink,
+    surfaceVariant = Color(0xFFECE2CD),
+    onSurfaceVariant = Color(0xFF50485A),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFBF6EA),
+    surfaceContainer = Parchment,
+    surfaceContainerHigh = Parchment,
+    surfaceContainerHighest = Color(0xFFECE2CD),
+    outline = Color(0xFF7A7084),
+    outlineVariant = Color(0xFFCFC4B0),
 )
 
 @Composable
-fun TheTomeTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun TheTomeTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = ParchmentColorScheme,
         typography = Typography,
         content = content
     )

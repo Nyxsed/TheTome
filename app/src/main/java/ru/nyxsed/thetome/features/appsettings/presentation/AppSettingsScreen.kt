@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -86,14 +87,17 @@ fun AppSettingsScreen(
                 DayTimerSetting(dayTimerMinutes, viewModel::setDayTimerMinutes)
             }
 
-            SectionTitle(R.string.text_online_game)
+            SettingsCard {
+                SectionTitle(R.string.text_online_game)
+                ServerAddressField(serverUrl, viewModel::changeServerUrl)
+            }
 
-            ServerAddressField(serverUrl, viewModel::changeServerUrl)
-
-            SectionTitle(R.string.text_references)
-
-            ReferenceButton(R.string.text_role_reference, onRoleReferenceClicked)
-            ReferenceButton(R.string.text_scenery_reference, onSceneryReferenceClicked)
+            SettingsCard {
+                SectionTitle(R.string.text_references)
+                ReferenceButton(R.string.text_role_reference, onRoleReferenceClicked)
+                HorizontalDivider(color = DarkPurple.copy(alpha = 0.15f))
+                ReferenceButton(R.string.text_scenery_reference, onSceneryReferenceClicked)
+            }
 
             Spacer(Modifier.height(4.dp))
 
@@ -124,7 +128,7 @@ private fun SectionTitle(textRes: Int) {
         text = stringResource(textRes),
         fontSize = 18.sp,
         color = DarkPurple,
-        modifier = Modifier.padding(start = 4.dp)
+        fontWeight = FontWeight.Medium,
     )
 }
 
@@ -209,7 +213,6 @@ private fun ServerAddressField(serverUrl: String, onServerUrlChanged: (String) -
         isError = invalid && serverUrl.isNotBlank(),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        // the screen has a light background in both themes
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Color.Black,
             unfocusedTextColor = Color.Black,
@@ -225,27 +228,25 @@ private fun ServerAddressField(serverUrl: String, onServerUrlChanged: (String) -
 /** A reference entry: the whole row is a button so it is easy to hit. */
 @Composable
 private fun ReferenceButton(titleRes: Int, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = ScreenCard,
-        contentColor = DarkPurple,
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(titleRes),
-                fontSize = 16.sp,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp)
-            )
-        }
+        Text(
+            text = stringResource(titleRes),
+            fontSize = 16.sp,
+            color = Color.Black,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = DarkPurple
+        )
     }
 }

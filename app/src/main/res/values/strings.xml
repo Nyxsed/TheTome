@@ -877,7 +877,8 @@
     <string name="text_error_rate_limited">Too many requests, wait a minute</string>
     <string name="text_error_outdated">Update the app or the server</string>
     <string name="text_error_server">The server answered with an error</string>
-    <string name="text_lobby_to_roles">Roles</string>
+    <string name="text_lobby_to_roles">Show roles</string>
+    <string name="text_deal_hide">Hide roles</string>
     <string name="text_deal_title">Roles</string>
     <string name="text_deal_random">Deal randomly</string>
     <string name="text_deal_hint">Tap a player to assign a role. Hold and drag to change places</string>

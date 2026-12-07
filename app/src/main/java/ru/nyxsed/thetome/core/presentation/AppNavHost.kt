@@ -27,10 +27,9 @@ import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.presentation.components.AppSettingsButton
 import ru.nyxsed.thetome.features.appsettings.presentation.AppSettingsScreen
 import ru.nyxsed.thetome.features.card.presentation.CardScreen
-import ru.nyxsed.thetome.features.deal.presentation.DealScreen
 import ru.nyxsed.thetome.features.game.presentation.GameScreen
 import ru.nyxsed.thetome.features.journal.presentation.JournalScreen
-import ru.nyxsed.thetome.features.lobby.presentation.LobbyScreen
+import ru.nyxsed.thetome.features.lobby.presentation.RoomScreen
 import ru.nyxsed.thetome.features.pickrole.presentation.PickRoleScreen
 import ru.nyxsed.thetome.features.reference.presentation.RoleReferenceScreen
 import ru.nyxsed.thetome.features.reference.presentation.SceneryReferenceScreen
@@ -91,17 +90,15 @@ fun AppNavHost(
             composable("scenery_reference") {
                 SceneryReferenceScreen(onBackClicked = { navController.popBackStack() })
             }
-            composable("lobby") {
-                LobbyScreen(
-                    onToGameClicked = openGame,
-                    onRolesClicked = { navController.navigate("roles") }
-                )
-            }
-            composable("roles") {
-                DealScreen(
-                    onToGame = openGame,
-                    onNewGame = { navController.navigate("settings") }
-                )
+            // one screen, "roles" only opens it with the roles already shown
+            listOf("lobby", "roles").forEach { room ->
+                composable(room) {
+                    RoomScreen(
+                        startWithRoles = room == "roles",
+                        onToGame = openGame,
+                        onNewGame = { navController.navigate("settings") },
+                    )
+                }
             }
             composable("pick_role") {
                 PickRoleScreen(

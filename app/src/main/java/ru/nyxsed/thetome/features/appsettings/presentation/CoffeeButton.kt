@@ -19,11 +19,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ru.nyxsed.thetome.R
+import ru.nyxsed.thetome.ui.theme.ScreenCard
 
 private const val TIPS_URL = "https://pay.cloudtips.ru/p/a19650e0"
 
 // the same in every theme: latte with an espresso text
-private val Latte = Color(0xFFE9D3BB)
 private val Cream = Color(0xFFF6E9DA)
 private val Espresso = Color(0xFF4B2E1F)
 
@@ -37,7 +37,7 @@ fun CoffeeButton() {
             .fillMaxWidth()
             .semantics { role = Role.Button },
         shape = MaterialTheme.shapes.large,
-        color = Latte,
+        color = ScreenCard,
         contentColor = Espresso,
     ) {
         Row(

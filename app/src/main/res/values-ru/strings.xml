@@ -61,7 +61,7 @@
     <string name="menu_show_role">Показать роль</string>
     <string name="menu_use_ability">Используешь способность?</string>
     <string name="menu_make_choice">Сделайте выбор</string>
-    <string name="menu_nominated_today">Наминировали кого-то сегодня?</string>
+    <string name="menu_nominated_today">Номинировали кого-то сегодня?</string>
     <string name="menu_voted_today">Голосовал сегодня?</string>
     <string name="menu_char_selected_you">Этот персонаж выбрал вас</string>
 
@@ -861,7 +861,8 @@
     <string name="text_error_rate_limited">Слишком много запросов, подождите минуту</string>
     <string name="text_error_outdated">Обновите приложение или сервер</string>
     <string name="text_error_server">Сервер ответил ошибкой</string>
-    <string name="text_lobby_to_roles">Раздача ролей</string>
+    <string name="text_lobby_to_roles">Показать роли</string>
+    <string name="text_deal_hide">Скрыть роли</string>
     <string name="text_deal_title">Раздача</string>
     <string name="text_deal_random">Распределить случайно</string>
     <string name="text_deal_hint">Нажмите на игрока, чтобы назначить роль. Удерживайте и перетащите, чтобы поменять местами</string>

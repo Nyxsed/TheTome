@@ -156,9 +156,11 @@ fun VotingPanel(
                 ) {
                     TextButton(onClick = onCancel) { Text(stringResource(R.string.voting_cancel)) }
                     if (draft.isVoting) {
-                        OutlinedButton(onClick = { onAdjust(-1) }) { Text("−") }
-                        OutlinedButton(onClick = { onAdjust(+1) }) { Text("+") }
-                        Button(onClick = onFinish) { Text(stringResource(R.string.voting_done)) }
+                        StepButton("−") { onAdjust(-1) }
+                        StepButton("+") { onAdjust(+1) }
+                        Button(onClick = onFinish) {
+                            Text(stringResource(R.string.voting_done), maxLines = 1, softWrap = false)
+                        }
                     }
                 }
                 if (draft.isVoting) {
@@ -173,6 +175,18 @@ fun VotingPanel(
     }
 }
 
+/** Narrow, so that the whole row of buttons fits the width of a phone. */
+@Composable
+private fun StepButton(sign: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.width(52.dp),
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Text(sign, fontSize = 18.sp)
+    }
+}
+
 /** Asked before the day ends with someone on the block. */
 @Composable
 fun ExecutionDialog(
@@ -182,14 +196,12 @@ fun ExecutionDialog(
     onSkip: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    VotingTheme {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.voting_execute_question, playerTitle(game, nomination.nomineeId))) },
-            confirmButton = { TextButton(onClick = onExecute) { Text(stringResource(R.string.voting_yes)) } },
-            dismissButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.voting_no)) } },
-        )
-    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.voting_execute_question, playerTitle(game, nomination.nomineeId))) },
+        confirmButton = { TextButton(onClick = onExecute) { Text(stringResource(R.string.voting_yes)) } },
+        dismissButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.voting_no)) } },
+    )
 }
 
 private val VotingWarning.textRes: Int
