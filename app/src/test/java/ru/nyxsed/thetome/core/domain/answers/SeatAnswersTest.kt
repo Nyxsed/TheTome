@@ -241,6 +241,91 @@ class SeatAnswersTest {
     }
 
     @Test
+    fun `chef does not get a band when the recluse has only good neighbours`() {
+        val game = game(
+            GamePhase.FIRST_NIGHT,
+            player(0, RoleProvider.Chef),
+            player(1, RoleProvider.Saint),
+            player(2, RoleProvider.Recluse),
+            player(3, RoleProvider.Washerwoman),
+            player(4, RoleProvider.Mayor),
+        )
+        val answer = SeatAnswers.forRole(game, RoleProvider.Chef)!!
+        assertEquals(0, answer.variance)
+        assertTrue(AnswerCaveat.RECLUSE !in answer.caveats)
+    }
+
+    @Test
+    fun `empath does not get a band for a distant living recluse`() {
+        val game = game(
+            GamePhase.SECOND_NIGHT,
+            player(0, RoleProvider.Empath),
+            player(1, RoleProvider.Chef),
+            player(2, RoleProvider.Recluse),
+            player(3, RoleProvider.Imp),
+            player(4, RoleProvider.Washerwoman),
+        )
+
+        val answer = SeatAnswers.forRole(game, RoleProvider.Empath)!!
+
+        assertEquals(0, answer.variance)
+        assertTrue(AnswerCaveat.RECLUSE !in answer.caveats)
+    }
+
+    @Test
+    fun `oracle gets a band only for a dead recluse`() {
+        fun answerFor(alive: Boolean) = SeatAnswers.forRole(
+            game(
+                GamePhase.SECOND_NIGHT,
+                player(0, RoleProvider.Oracle),
+                player(1, RoleProvider.Recluse, alive = alive, deathPhase = GamePhase.SECOND_NIGHT, deathPriority = 50),
+                player(2, RoleProvider.Chef),
+                player(3, RoleProvider.Washerwoman),
+                player(4, RoleProvider.Saint),
+            ),
+            RoleProvider.Oracle,
+        )!!
+
+        assertEquals(0, answerFor(true).variance)
+        assertTrue(AnswerCaveat.RECLUSE !in answerFor(true).caveats)
+        assertEquals(1, answerFor(false).variance)
+        assertTrue(AnswerCaveat.RECLUSE in answerFor(false).caveats)
+    }
+
+    @Test
+    fun `alignment override changes the calculated side`() {
+        val normal = game(
+            GamePhase.FIRST_NIGHT,
+            player(0, RoleProvider.Chef),
+            player(1, RoleProvider.Imp),
+            player(2, RoleProvider.Saint),
+            player(3, RoleProvider.Washerwoman),
+            player(4, RoleProvider.Mayor),
+        )
+        assertEquals(0, SeatAnswers.forRole(normal, RoleProvider.Chef)!!.count)
+
+        val changed = game(
+            GamePhase.FIRST_NIGHT,
+            player(0, RoleProvider.Chef),
+            player(1, RoleProvider.Imp),
+            player(2, RoleProvider.Saint, alignment = PlayerAlignment.EVIL),
+            player(3, RoleProvider.Washerwoman),
+            player(4, RoleProvider.Mayor),
+        )
+        assertEquals(1, SeatAnswers.forRole(changed, RoleProvider.Chef)!!.count)
+
+        val spyMadeEvil = game(
+            GamePhase.FIRST_NIGHT,
+            player(0, RoleProvider.Chef),
+            player(1, RoleProvider.Imp),
+            player(2, RoleProvider.Spy, alignment = PlayerAlignment.EVIL),
+            player(3, RoleProvider.Washerwoman),
+            player(4, RoleProvider.Mayor),
+        )
+        assertEquals(0, SeatAnswers.forRole(spyMadeEvil, RoleProvider.Chef)!!.count)
+    }
+
+    @Test
     fun `impaired holder is reported as a caveat`() {
         val game = game(
             GamePhase.FIRST_NIGHT,

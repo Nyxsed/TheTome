@@ -15,7 +15,7 @@ import ru.nyxsed.thetome.core.domain.online.DealRules
 enum class AnswerCaveat {
     /** The holder is drunk or poisoned: the answer can be anything. */
     HOLDER_IMPAIRED,
-    /** The Recluse can register as evil: the number may be off by one. */
+    /** The Recluse can register as evil in a way that affects this answer: ±1. */
     RECLUSE,
     /** A Traveller has no chosen alignment yet and is counted as good. */
     TRAVELLER_ALIGNMENT_UNKNOWN,
@@ -82,18 +82,26 @@ object SeatAnswers {
             }
         }
         val count = pairs.count { (a, b) -> players[a].isEvilForCount() && players[b].isEvilForCount() }
-        val caveats = caveatsFor(game, role, players)
+        val caveats = baseCaveats(game, role, players)
         if (players.any { it.actualRole()?.type == RoleType.TRAVELLER && it.alignment == null }) {
             // only Travellers actually in the game matter; their alignment is used by the Chef
             // (an evil Traveller counts, a good one does not)
             caveats += AnswerCaveat.TRAVELLER_ALIGNMENT_UNKNOWN
         }
-        return SeatAnswer(count, caveats, varianceFor(players))
+        // The Recluse only changes the count if it has an evil neighbour to pair with.
+        val recluseCanPair = players.indices.any { index ->
+            players[index].isGoodRecluse() && neighboursOf(index, n).any { players[it].isEvilForCount() }
+        }
+        val variance = if (recluseCanPair) 1 else 0
+        if (variance > 0) caveats += AnswerCaveat.RECLUSE
+        return SeatAnswer(count, caveats, variance)
     }
 
     /** Shortest clockwise or counterclockwise number of seated players from Demon to Minion. */
     private fun clockmaker(game: GameState, role: Role, players: List<Player>): SeatAnswer {
-        val caveats = caveatsFor(game, role, players)
+        val caveats = baseCaveats(game, role, players)
+        val variance = if (players.any { it.isRecluse() }) 1 else 0
+        if (variance > 0) caveats += AnswerCaveat.RECLUSE
         val n = players.size
         val demons = players.indices.filter { players[it].actualRole()?.type == RoleType.DEMON }
         val minions = players.indices.filter {
@@ -102,7 +110,7 @@ object SeatAnswers {
             actual?.type == RoleType.MINION && actual.roleName != RoleProvider.Spy.roleName
         }
         if (demons.isEmpty() || minions.isEmpty() || n < 2) {
-            return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR, varianceFor(players))
+            return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR, variance)
         }
         val distance = demons.flatMap { demon ->
             minions.mapNotNull { minion ->
@@ -110,8 +118,8 @@ object SeatAnswers {
                 val counterclockwise = (demon - minion + n) % n
                 minOf(clockwise, counterclockwise).takeIf { it > 0 }
             }
-        }.minOrNull() ?: return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR, varianceFor(players))
-        return SeatAnswer(distance, caveats, varianceFor(players))
+        }.minOrNull() ?: return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR, variance)
+        return SeatAnswer(distance, caveats, variance)
     }
 
     /** Evil players among the nearest alive neighbour on each side. */
@@ -132,11 +140,14 @@ object SeatAnswers {
             ) - holderIndex
         }
         val count = neighbours.count { players[it].isEvilForCount() }
-        val caveats = caveatsFor(game, role, players)
+        val caveats = baseCaveats(game, role, players)
         if (neighbours.any { players[it].actualRole()?.type == RoleType.TRAVELLER && players[it].alignment == null }) {
             caveats += AnswerCaveat.TRAVELLER_ALIGNMENT_UNKNOWN
         }
-        return SeatAnswer(count, caveats, varianceFor(players))
+        // Only a Recluse among the two neighbours can change what the Empath sees.
+        val variance = if (neighbours.any { players[it].isGoodRecluse() }) 1 else 0
+        if (variance > 0) caveats += AnswerCaveat.RECLUSE
+        return SeatAnswer(count, caveats, variance)
     }
 
     /** Evil players among those dead at the Oracle's point of the night. */
@@ -144,42 +155,48 @@ object SeatAnswers {
         val priority = role.nightPriority
         val dead = players.filter { it.isDeadAtNight(game, priority) }
         val count = dead.count { it.isEvilForCount() }
-        val caveats = caveatsFor(game, role, players)
+        val caveats = baseCaveats(game, role, players)
         if (dead.any { it.actualRole()?.type == RoleType.TRAVELLER && it.alignment == null }) {
             caveats += AnswerCaveat.TRAVELLER_ALIGNMENT_UNKNOWN
         }
-        return SeatAnswer(count, caveats, varianceFor(players))
+        // Only a dead Recluse can add one to the Oracle's count.
+        val variance = if (dead.any { it.isGoodRecluse() }) 1 else 0
+        if (variance > 0) caveats += AnswerCaveat.RECLUSE
+        return SeatAnswer(count, caveats, variance)
     }
 
-    /** Caveats that do not depend on one particular neighbour: holder state and Recluse in play. */
-    private fun caveatsFor(game: GameState, role: Role, players: List<Player>): MutableSet<AnswerCaveat> {
+    /** Caveats that do not depend on one particular seat: holder state. */
+    private fun baseCaveats(game: GameState, role: Role, players: List<Player>): MutableSet<AnswerCaveat> {
         val caveats = mutableSetOf<AnswerCaveat>()
         val impaired = game.impairedPlayerIds()
         val holders = players.filter { it.role?.roleName == role.roleName }
         if (holders.any { it.id in impaired }) caveats += AnswerCaveat.HOLDER_IMPAIRED
-        if (varianceFor(players) > 0) caveats += AnswerCaveat.RECLUSE
         return caveats
     }
 
-    /** The Recluse can register as evil, so the computed number gets a ±1 band. */
-    private fun varianceFor(players: List<Player>): Int =
-        if (players.any { it.actualRole()?.roleName == recluse }) 1 else 0
+    private fun neighboursOf(index: Int, size: Int): List<Int> {
+        if (size < 2) return emptyList()
+        return listOf((index - 1 + size) % size, (index + 1) % size).distinct()
+    }
 
     private fun Player.actualRole(): Role? = DealRules.hiddenRole(this) ?: role
+
+    private fun Player.isRecluse(): Boolean = actualRole()?.roleName == recluse
+
+    /** A Recluse that is actually good can register as evil and affect the answer. */
+    private fun Player.isGoodRecluse(): Boolean = isRecluse() && evilOrNull() != true
 
     /** Null when the seat is an unnamed Traveller side; treat as good while warning. */
     private fun Player.evilOrNull(): Boolean? {
         val actual = actualRole() ?: return false
         // The Spy always counts as good for information abilities.
         if (actual.roleName == RoleProvider.Spy.roleName) return false
+        // An alignment chosen by hand (Traveller or a changed alignment) overrides the printed role.
+        alignment?.let { return it == PlayerAlignment.EVIL }
         return when (actual.type) {
             RoleType.DEMON, RoleType.MINION -> true
             RoleType.TOWNSFOLK, RoleType.OUTSIDER, RoleType.FABLED -> false
-            RoleType.TRAVELLER -> when (alignment) {
-                PlayerAlignment.GOOD -> false
-                PlayerAlignment.EVIL -> true
-                null -> null
-            }
+            RoleType.TRAVELLER -> null
         }
     }
 

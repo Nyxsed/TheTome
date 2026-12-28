@@ -1018,6 +1018,8 @@
     <!-- Traveller alignment and seating answers -->
     <string name="undo_alignment">сторона</string>
     <string name="text_alignment">Сторона</string>
+    <string name="alignment_by_role">По роли</string>
+    <string name="alignment_not_chosen">Не выбрана</string>
     <string name="alignment_good">Добрый</string>
     <string name="alignment_evil">Злой</string>
     <string name="answer_by_seating">По рассадке: %1$d</string>

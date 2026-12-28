@@ -2,7 +2,7 @@ package ru.nyxsed.thetome.core.domain.models
 
 import kotlinx.serialization.Serializable
 
-/** A Traveller's alignment is chosen by the Storyteller and is not in their role. */
+/** Actual alignment when it differs from the printed role (a Traveller or a changed alignment). */
 enum class PlayerAlignment {
     GOOD,
     EVIL,
@@ -25,7 +25,10 @@ data class Player(
     /** When the player died, null for the living. */
     val deathDay: Int? = null,
     val deathPhase: GamePhase? = null,
-    /** For Travellers: chosen by the Storyteller; null means not chosen yet. */
+    /**
+     * Chosen by the Storyteller: for Travellers, or when an ability changes the alignment.
+     * Null means the alignment of the printed role (for Travellers: not chosen yet).
+     */
     val alignment: PlayerAlignment? = null,
     /** Night priority of the action during which the player died, for night-order-aware hints. */
     val deathPriority: Int? = null,

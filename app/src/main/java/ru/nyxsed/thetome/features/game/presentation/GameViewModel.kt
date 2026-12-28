@@ -243,11 +243,7 @@ class GameViewModel @Inject constructor(
         change(UndoAction.ROLE, player) { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer == player) {
-                    currentPlayer.copy(
-                        role = role,
-                        shownRole = null,
-                        alignment = if (role?.type == RoleType.TRAVELLER) currentPlayer.alignment else null,
-                    )
+                    currentPlayer.copy(role = role, shownRole = null)
                 } else {
                     currentPlayer
                 }

@@ -1034,6 +1034,8 @@
     <!-- Traveller alignment and seating answers -->
     <string name="undo_alignment">alignment</string>
     <string name="text_alignment">Alignment</string>
+    <string name="alignment_by_role">As role</string>
+    <string name="alignment_not_chosen">Not set</string>
     <string name="alignment_good">Good</string>
     <string name="alignment_evil">Evil</string>
     <string name="answer_by_seating">By seating: %1$d</string>

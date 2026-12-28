@@ -30,7 +30,7 @@ fun EditPlayerDialog(
     playerCount: Int,
     onDismissRequest: () -> Unit,
     onChangeName: (Player, String) -> Unit,
-    onChangeAlignment: (Player, PlayerAlignment) -> Unit,
+    onChangeAlignment: (Player, PlayerAlignment?) -> Unit,
     onChangeAliveStatus: (Player) -> Unit,
     onChangeGhostVote: (Player) -> Unit,
     onShowRolePicker: (Player) -> Unit,
@@ -70,27 +70,36 @@ fun EditPlayerDialog(
                     Spacer(Modifier.height(8.dp))
                     Text(roleAbility)
                 }
-                if (role?.type == RoleType.TRAVELLER) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.text_alignment))
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        FilterChip(
-                            selected = player.alignment == PlayerAlignment.GOOD,
-                            onClick = { onChangeAlignment(player, PlayerAlignment.GOOD) },
-                            label = { Text(stringResource(R.string.alignment_good)) },
-                            modifier = Modifier.weight(1f),
-                        )
-                        FilterChip(
-                            selected = player.alignment == PlayerAlignment.EVIL,
-                            onClick = { onChangeAlignment(player, PlayerAlignment.EVIL) },
-                            label = { Text(stringResource(R.string.alignment_evil)) },
-                            modifier = Modifier.weight(1f),
-                        )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.text_alignment))
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val defaultLabel = if (role?.type == RoleType.TRAVELLER) {
+                        R.string.alignment_not_chosen
+                    } else {
+                        R.string.alignment_by_role
                     }
+                    FilterChip(
+                        selected = player.alignment == null,
+                        onClick = { onChangeAlignment(player, null) },
+                        label = { Text(stringResource(defaultLabel)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilterChip(
+                        selected = player.alignment == PlayerAlignment.GOOD,
+                        onClick = { onChangeAlignment(player, PlayerAlignment.GOOD) },
+                        label = { Text(stringResource(R.string.alignment_good)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilterChip(
+                        selected = player.alignment == PlayerAlignment.EVIL,
+                        onClick = { onChangeAlignment(player, PlayerAlignment.EVIL) },
+                        label = { Text(stringResource(R.string.alignment_evil)) },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 TextField(
