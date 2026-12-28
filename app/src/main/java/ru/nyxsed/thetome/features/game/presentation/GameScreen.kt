@@ -22,6 +22,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.answers.SeatAnswers
 import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
+import ru.nyxsed.thetome.core.data.RoleProvider
 import ru.nyxsed.thetome.core.data.RoleProvider.Djinn
 import ru.nyxsed.thetome.core.domain.gameend.GameEndReminder
 import ru.nyxsed.thetome.core.domain.models.*
@@ -50,6 +51,7 @@ fun GameScreen(
     val state by viewModel.state.collectAsState()
     val onlineNotice by viewModel.onlineNotice.collectAsState()
     val showStoryteller by viewModel.showStoryteller.collectAsState()
+    val showSeatingHints by viewModel.showSeatingHints.collectAsState()
     val undoEntry by viewModel.undoEntry.collectAsState()
     val voting by viewModel.voting.collectAsState()
     val votingActions = remember(viewModel) {
@@ -101,6 +103,9 @@ fun GameScreen(
         qrBitmap = qrBitmap,
         onEditGame = onEditGameClicked,
         showStoryteller = showStoryteller,
+        showSeatingHints = showSeatingHints,
+        onFortuneTellerChoice = { viewModel.setFortuneTellerChoice(it) },
+        onRedHerringChange = { viewModel.setRedHerring(it) },
         onLobby = onLobbyClicked,
         onRoles = onRolesClicked,
         onJournal = onJournalClicked,
@@ -150,6 +155,9 @@ fun GameContent(
     qrBitmap: Bitmap?,
     onEditGame: () -> Unit,
     showStoryteller: Boolean,
+    showSeatingHints: Boolean,
+    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRedHerringChange: (Player?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
     onJournal: () -> Unit,
@@ -194,6 +202,9 @@ fun GameContent(
             votingActions = votingActions,
             dialogState = dialogState,
             showStoryteller = showStoryteller,
+            showSeatingHints = showSeatingHints,
+            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRedHerringChange = onRedHerringChange,
             onCard = onCard,
             onLobby = onLobby,
             onRoles = onRoles,
@@ -218,6 +229,9 @@ fun GameContent(
             votingActions = votingActions,
             dialogState = dialogState,
             showStoryteller = showStoryteller,
+            showSeatingHints = showSeatingHints,
+            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRedHerringChange = onRedHerringChange,
             onCard = onCard,
             onLobby = onLobby,
             onRoles = onRoles,
@@ -282,6 +296,9 @@ private fun LandscapeLayout(
     votingActions: VotingActions,
     dialogState: DialogState,
     showStoryteller: Boolean,
+    showSeatingHints: Boolean,
+    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRedHerringChange: (Player?) -> Unit,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
@@ -320,7 +337,17 @@ private fun LandscapeLayout(
             MiddleSection(state, dialogState, isLandscape = true, onChangeBluffs, timer)
             Spacer(Modifier.height(16.dp))
             gameEndNotice()
-            BottomSection(Modifier.weight(1f), state, voting, votingActions, onMoveToPreviousAction, onMoveToNextAction)
+            BottomSection(
+                modifier = Modifier.weight(1f),
+                state = state,
+                voting = voting,
+                votingActions = votingActions,
+                showSeatingHints = showSeatingHints,
+                onFortuneTellerChoice = onFortuneTellerChoice,
+                onRedHerringChange = onRedHerringChange,
+                onMoveToPreviousAction = onMoveToPreviousAction,
+                onMoveToNextAction = onMoveToNextAction,
+            )
         }
     }
 }
@@ -334,6 +361,9 @@ private fun PortraitLayout(
     votingActions: VotingActions,
     dialogState: DialogState,
     showStoryteller: Boolean,
+    showSeatingHints: Boolean,
+    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRedHerringChange: (Player?) -> Unit,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
@@ -366,7 +396,17 @@ private fun PortraitLayout(
         MiddleSection(state, dialogState, isLandscape = false, onChangeBluffs, timer)
         Spacer(Modifier.height(8.dp))
         gameEndNotice()
-        BottomSection(Modifier.weight(1f), state, voting, votingActions, onMoveToPreviousAction, onMoveToNextAction)
+        BottomSection(
+            modifier = Modifier.weight(1f),
+            state = state,
+            voting = voting,
+            votingActions = votingActions,
+            showSeatingHints = showSeatingHints,
+            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRedHerringChange = onRedHerringChange,
+            onMoveToPreviousAction = onMoveToPreviousAction,
+            onMoveToNextAction = onMoveToNextAction,
+        )
     }
 }
 
@@ -561,6 +601,9 @@ private fun BottomSection(
     state: GameState,
     voting: VotingDraft?,
     votingActions: VotingActions,
+    showSeatingHints: Boolean,
+    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRedHerringChange: (Player?) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
 ) {
@@ -578,6 +621,9 @@ private fun BottomSection(
         ReminderSection(
             modifier = Modifier.weight(1f),
             state = state,
+            showSeatingHints = showSeatingHints,
+            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRedHerringChange = onRedHerringChange,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = {
                 // the last hint of the day leads to the night
@@ -608,19 +654,39 @@ private fun BottomSection(
 private fun ReminderSection(
     modifier: Modifier,
     state: GameState,
+    showSeatingHints: Boolean,
+    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRedHerringChange: (Player?) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
 ) {
-    val answer = remember(state) { SeatAnswers.forCurrentAction(state) }
+    val answer = remember(state, showSeatingHints) {
+        if (showSeatingHints) SeatAnswers.forCurrentAction(state) else null
+    }
+    val fortuneTellerActive = showSeatingHints &&
+        state.currentAction?.role?.roleName == RoleProvider.FortuneTeller.roleName
+    var showFortuneTeller by remember { mutableStateOf(false) }
+
     Reminder(
         modifier = modifier,
         action = state.currentAction,
         actions = state.actions,
         currentPhase = state.currentPhase,
         answer = answer,
+        fortuneTellerActive = fortuneTellerActive,
+        onFortuneTellerClick = { showFortuneTeller = true },
         onBeforeClicked = onMoveToPreviousAction,
         onAfterClicked = onMoveToNextAction,
     )
+
+    if (showFortuneTeller && fortuneTellerActive) {
+        FortuneTellerDialog(
+            game = state,
+            onChoiceChanged = onFortuneTellerChoice,
+            onRedHerringChanged = onRedHerringChange,
+            onDismiss = { showFortuneTeller = false },
+        )
+    }
 }
 
 @Composable

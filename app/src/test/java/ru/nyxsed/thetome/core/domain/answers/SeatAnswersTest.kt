@@ -95,6 +95,29 @@ class SeatAnswersTest {
     }
 
     @Test
+    fun `clockmaker with a recluse shows the possible range instead of plus or minus one`() {
+        val game = game(
+            GamePhase.FIRST_NIGHT,
+            player(0, RoleProvider.Imp),
+            player(1, RoleProvider.Recluse),
+            player(2, RoleProvider.Chef),
+            player(3, RoleProvider.Washerwoman),
+            player(4, RoleProvider.Poisoner),
+            player(5, RoleProvider.Saint),
+            player(6, RoleProvider.Mayor),
+            player(7, RoleProvider.Oracle),
+        )
+
+        val answer = SeatAnswers.forRole(game, RoleProvider.Clockmaker)!!
+
+        // Actual distance is 4; Recluse next to the Demon could make it 1 (as Minion) or 3 (as Demon).
+        assertEquals(1, answer.count)
+        assertEquals(1..4, answer.range)
+        assertEquals(0, answer.variance)
+        assertTrue(AnswerCaveat.RECLUSE in answer.caveats)
+    }
+
+    @Test
     fun `clockmaker has no distance without a minion even with an evil traveller`() {
         val game = game(
             GamePhase.FIRST_NIGHT,
@@ -169,7 +192,7 @@ class SeatAnswersTest {
             player(0, RoleProvider.Oracle),
             player(1, RoleProvider.Imp, alive = false, deathPhase = GamePhase.SECOND_NIGHT, deathPriority = 50),
             player(2, RoleProvider.Saint, alive = false, deathPhase = GamePhase.DAY),
-            player(3, RoleProvider.Poisoner, alive = false, deathPhase = GamePhase.SECOND_NIGHT, deathPriority = 90),
+            player(3, RoleProvider.Poisoner, alive = false, deathPhase = GamePhase.SECOND_NIGHT, deathPriority = 80),
             player(4, RoleProvider.Washerwoman),
         )
         assertEquals(2, SeatAnswers.forRole(deadBeforeOracle, RoleProvider.Oracle)!!.count)

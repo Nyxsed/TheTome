@@ -31,6 +31,8 @@ data class GameState(
     val nominations: List<Nomination> = emptyList(),
     /** Written by the repository on every save, see Journal. */
     val journal: List<JournalEntry> = emptyList(),
+    /** Who woke, chose and died at each night action, in night order. */
+    val nightActions: List<NightAction> = emptyList(),
 ) {
     private val allScenarioRoles = scenery?.roles?.filter { role ->
         role.type !in listOf(RoleType.DEMON, RoleType.MINION)

@@ -47,7 +47,7 @@ private class FakeGames(game: GameState) : GameStateRepository {
     }
 
     override suspend fun loadGameState(): Flow<GameState?> = game
-    override suspend fun updateGameState(transform: (GameState) -> GameState) {
+    override suspend fun updateGameState(isUndo: Boolean, transform: (GameState) -> GameState) {
         game.update { it?.let(transform) }
     }
 }

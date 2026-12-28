@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,11 +32,13 @@ fun JournalScreen(
     viewModel: JournalViewModel = hiltViewModel(),
     onBackClicked: () -> Unit,
 ) {
-    val entries by viewModel.entries.collectAsState()
+    val ui by viewModel.state.collectAsState()
+    val entries = ui.entries
     // in the order of the game, even if the storyteller stepped back to an earlier phase
     val groups = remember(entries) {
         entries.groupBy { it.phase to it.day }.entries.sortedBy { (key, _) -> order(key.first, key.second) }
     }
+    var showNightLog by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     // opens at the latest events
     LaunchedEffect(entries.size) {
@@ -67,6 +70,12 @@ fun JournalScreen(
                 )
                 Spacer(Modifier.width(16.dp))
                 Text(stringResource(R.string.text_journal), fontSize = 22.sp, color = Color.Black)
+                if (ui.nightActions.isNotEmpty()) {
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { showNightLog = true }) {
+                        Text(stringResource(R.string.night_log_title), color = DarkPurple)
+                    }
+                }
             }
             Spacer(Modifier.height(12.dp))
 
@@ -92,6 +101,14 @@ fun JournalScreen(
                 }
             }
         }
+    }
+
+    if (showNightLog) {
+        NightLogDialog(
+            nightActions = ui.nightActions,
+            players = ui.players,
+            onDismiss = { showNightLog = false },
+        )
     }
 }
 

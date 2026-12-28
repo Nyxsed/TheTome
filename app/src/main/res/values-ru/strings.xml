@@ -900,6 +900,7 @@
     <string name="text_online_ready">Роли готовы. Нажмите, чтобы отправить</string>
     <string name="text_settings">Настройки</string>
     <string name="text_show_storyteller">Показывать Рассказчика</string>
+    <string name="text_show_seating_hints">Показывать подсказки по рассадке</string>
     <string name="text_keep_screen_on">Не гасить экран во время игры</string>
     <string name="text_online_game">Онлайн-игра</string>
     <string name="text_references">Справочники</string>
@@ -1017,6 +1018,7 @@
 
     <!-- Traveller alignment and seating answers -->
     <string name="undo_alignment">сторона</string>
+    <string name="undo_red_herring">красная селёдка</string>
     <string name="text_alignment">Сторона</string>
     <string name="alignment_by_role">По роли</string>
     <string name="alignment_not_chosen">Не выбрана</string>
@@ -1024,12 +1026,29 @@
     <string name="alignment_evil">Злой</string>
     <string name="answer_by_seating">По рассадке: %1$d</string>
     <string name="answer_by_seating_range">По рассадке: %1$d ± %2$d</string>
+    <string name="answer_by_seating_wide">По рассадке: %1$d–%2$d</string>
     <string name="answer_by_seating_unknown">По рассадке: —</string>
     <string name="answer_may_differ_short">может отличаться</string>
     <string name="answer_may_differ_title">Ответ может отличаться:</string>
     <string name="answer_caveat_impaired">Игрок пьян или отравлен: ответ может быть любым.</string>
-    <string name="answer_caveat_recluse">Затворник может засчитаться как злой: число может отличаться на ±1.</string>
+    <string name="answer_caveat_recluse">Затворник может засчитаться как злой: возможный ответ может отличаться.</string>
     <string name="answer_caveat_traveller">У Путешественника не выбрана сторона: он считается добрым.</string>
     <string name="answer_caveat_no_pair">Нет Демона или Приспешника для расчёта расстояния.</string>
     <string name="answer_hint_note">Это только подсказка по рассадке. Что сказать игроку, решает ведущий.</string>
+
+    <!-- Fortune Teller -->
+    <string name="fortune_teller_chip">Гадалка: выбрать 2</string>
+    <string name="fortune_teller_pick_two">Выберите двух игроков</string>
+    <string name="fortune_teller_red_herring">Красная селёдка</string>
+    <string name="fortune_teller_pick_two_result">Выберите двух игроков, чтобы увидеть ответ</string>
+    <string name="answer_yes">Да</string>
+    <string name="answer_no">Нет</string>
+    <string name="answer_yes_or_no">Да или нет</string>
+
+    <!-- Night log -->
+    <string name="night_log_title">Ночные действия</string>
+    <string name="night_log_empty">Пока ничего не записано</string>
+    <string name="night_log_woke">Проснулся</string>
+    <string name="night_log_chose">Выбрал: %1$s</string>
+    <string name="night_log_deaths">Умерли: %1$s</string>
 </resources>

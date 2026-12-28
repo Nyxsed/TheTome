@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.GameState
+import ru.nyxsed.thetome.core.domain.models.NightAction
 import ru.nyxsed.thetome.core.domain.models.Nomination
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.Role
@@ -21,6 +22,7 @@ enum class UndoAction {
     RENAME,
     ROLE,
     ALIGNMENT,
+    RED_HERRING,
     ADD_TOKEN,
     DELETE_TOKEN,
     ADD_PLAYER,
@@ -44,9 +46,12 @@ data class UndoSnapshot(
     val demonBluffs: List<Role?>,
     val roleDistribution: Map<RoleType, Int>?,
     val nominations: List<Nomination>,
+    val nightActions: List<NightAction>,
 )
 
-fun GameState.undoSnapshot() = UndoSnapshot(scenery, chosenRoles, players, fabled, demonBluffs, roleDistribution, nominations)
+fun GameState.undoSnapshot() = UndoSnapshot(
+    scenery, chosenRoles, players, fabled, demonBluffs, roleDistribution, nominations, nightActions,
+)
 
 private fun GameState.restore(snapshot: UndoSnapshot) = copy(
     players = snapshot.players,
@@ -54,6 +59,7 @@ private fun GameState.restore(snapshot: UndoSnapshot) = copy(
     demonBluffs = snapshot.demonBluffs,
     roleDistribution = snapshot.roleDistribution,
     nominations = snapshot.nominations,
+    nightActions = snapshot.nightActions,
 )
 
 /** Where the game stands in time. Not compared by [UndoHistory.last]: changing hints keeps undo. */
@@ -98,10 +104,15 @@ class UndoHistory @Inject constructor() {
     fun last(game: GameState, entries: List<UndoEntry> = this.entries.value): UndoEntry? =
         entries.lastOrNull()?.takeIf { it.after == game.undoSnapshot() }
 
-    /** The game without the last action, null if there is nothing to undo. */
-    fun undo(game: GameState): GameState? {
+    /** Removes and returns the last action if it still fits [game]. */
+    fun take(game: GameState): UndoEntry? {
         val entry = last(game) ?: return null
         _entries.update { it.dropLast(1) }
+        return entry
+    }
+
+    /** Applies [entry] to [game] without changing the undo stack. */
+    fun restore(game: GameState, entry: UndoEntry): GameState {
         val restored = game.restore(entry.before)
         val movedInTime = entry.beforePosition.phase != entry.afterPosition.phase ||
             entry.beforePosition.day != entry.afterPosition.day
@@ -118,6 +129,12 @@ class UndoHistory @Inject constructor() {
         } else {
             restored
         }
+    }
+
+    /** The game without the last action, null if there is nothing to undo. */
+    fun undo(game: GameState): GameState? {
+        val entry = take(game) ?: return null
+        return restore(game, entry)
     }
 
     fun clear() {

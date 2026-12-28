@@ -8,5 +8,5 @@ interface GameStateRepository {
     suspend fun loadGameState(): Flow<GameState?>
 
     /** Changes the stored game atomically. Does nothing without a stored game. */
-    suspend fun updateGameState(transform: (GameState) -> GameState)
+    suspend fun updateGameState(isUndo: Boolean = false, transform: (GameState) -> GameState)
 }

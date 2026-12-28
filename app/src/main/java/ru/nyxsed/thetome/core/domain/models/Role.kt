@@ -23,8 +23,19 @@ data class Role(
     @StringRes val dayActionId: Int = 0,
     @Serializable(with = ResourceIdSerializer::class)
     @DrawableRes val iconRes: Int,
-    val nightPriority: Int,
-)
+    /** Order of this role's hint in the first night; 999 when it does not wake. */
+    val firstNightPriority: Int = -1,
+    /** Order of this role's hint in other nights; 999 when it does not wake. */
+    val otherNightPriority: Int = -1,
+    /** Kept to read games saved before the night priorities were split. */
+    val nightPriority: Int = 999,
+) {
+    fun priorityFor(phase: GamePhase): Int = when (phase) {
+        GamePhase.FIRST_NIGHT -> firstNightPriority.takeIf { it >= 0 } ?: nightPriority
+        GamePhase.SECOND_NIGHT -> otherNightPriority.takeIf { it >= 0 } ?: nightPriority
+        else -> 999
+    }
+}
 
 enum class RoleType {
     TOWNSFOLK,

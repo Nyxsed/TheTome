@@ -26,11 +26,13 @@ enum class AnswerCaveat {
 /**
  * A hint by seating: [count] is null when there is nothing to count.
  * [variance] is the ± band shown next to the number (e.g. with a Recluse in play).
+ * [range] is used instead of [variance] when the possible answers are not symmetric (Clockmaker).
  */
 data class SeatAnswer(
     val count: Int?,
     val caveats: Set<AnswerCaveat> = emptySet(),
     val variance: Int = 0,
+    val range: IntRange? = null,
 )
 
 /**
@@ -100,26 +102,59 @@ object SeatAnswers {
     /** Shortest clockwise or counterclockwise number of seated players from Demon to Minion. */
     private fun clockmaker(game: GameState, role: Role, players: List<Player>): SeatAnswer {
         val caveats = baseCaveats(game, role, players)
-        val variance = if (players.any { it.isRecluse() }) 1 else 0
-        if (variance > 0) caveats += AnswerCaveat.RECLUSE
         val n = players.size
+        if (n < 2) return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR)
         val demons = players.indices.filter { players[it].actualRole()?.type == RoleType.DEMON }
         val minions = players.indices.filter {
             val actual = players[it].actualRole()
             // the Spy always registers as good, so it is not a Minion for the Clockmaker
             actual?.type == RoleType.MINION && actual.roleName != RoleProvider.Spy.roleName
         }
-        if (demons.isEmpty() || minions.isEmpty() || n < 2) {
-            return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR, variance)
+        val recluses = players.indices.filter { players[it].isRecluse() }
+        val candidates = mutableSetOf<Int>()
+
+        fun distance(a: Int, b: Int): Int {
+            if (a == b) return 0
+            val clockwise = (b - a + n) % n
+            val counterclockwise = (a - b + n) % n
+            return minOf(clockwise, counterclockwise)
         }
-        val distance = demons.flatMap { demon ->
-            minions.mapNotNull { minion ->
-                val clockwise = (minion - demon + n) % n
-                val counterclockwise = (demon - minion + n) % n
-                minOf(clockwise, counterclockwise).takeIf { it > 0 }
+
+        // The actual answer without any special registration.
+        demons.flatMap { demon -> minions.map { minion -> distance(demon, minion) } }
+            .filter { it > 0 }
+            .minOrNull()
+            ?.let(candidates::add)
+
+        // The Recluse registers as a Minion: the Demon's nearest Minion may be closer.
+        if (demons.isNotEmpty() && recluses.isNotEmpty()) {
+            demons.map { demon ->
+                val actual = minions.map { minion -> distance(demon, minion) }.filter { it > 0 }.minOrNull()
+                val asMinion = recluses.map { recluse -> distance(demon, recluse) }.filter { it > 0 }.minOrNull()
+                listOfNotNull(actual, asMinion).minOrNull()
+            }.filterNotNull().filter { it > 0 }.minOrNull()?.let(candidates::add)
+        }
+
+        // The Recluse registers as the Demon: the Clockmaker measures from its seat instead.
+        if (minions.isNotEmpty() && recluses.isNotEmpty()) {
+            recluses.forEach { recluse ->
+                minions.map { minion -> distance(recluse, minion) }
+                    .filter { it > 0 }
+                    .minOrNull()
+                    ?.let(candidates::add)
             }
-        }.minOrNull() ?: return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR, variance)
-        return SeatAnswer(distance, caveats, variance)
+        }
+
+        if (candidates.isEmpty()) {
+            return SeatAnswer(null, caveats + AnswerCaveat.NO_PAIR)
+        }
+        val min = candidates.min()
+        val max = candidates.max()
+        if (recluses.isNotEmpty() && min != max) {
+            caveats += AnswerCaveat.RECLUSE
+            return SeatAnswer(count = min, caveats = caveats, range = min..max)
+        }
+        return SeatAnswer(count = min, caveats = caveats)
     }
 
     /** Evil players among the nearest alive neighbour on each side. */
@@ -127,7 +162,7 @@ object SeatAnswers {
         val holders = players.filter { it.role?.roleName == role.roleName }
         val holder = holders.firstOrNull { it.isAlive } ?: holders.firstOrNull() ?: return null
         val holderIndex = players.indexOfFirst { it.id == holder.id }
-        val priority = role.nightPriority
+        val priority = role.priorityFor(game.currentPhase)
         val alive = players.indices.filter { players[it].isAliveAtNight(game, priority) }
         val position = alive.indexOf(holderIndex)
         if (position < 0) return null
@@ -152,7 +187,7 @@ object SeatAnswers {
 
     /** Evil players among those dead at the Oracle's point of the night. */
     private fun oracle(game: GameState, role: Role, players: List<Player>): SeatAnswer {
-        val priority = role.nightPriority
+        val priority = role.priorityFor(game.currentPhase)
         val dead = players.filter { it.isDeadAtNight(game, priority) }
         val count = dead.count { it.isEvilForCount() }
         val caveats = baseCaveats(game, role, players)

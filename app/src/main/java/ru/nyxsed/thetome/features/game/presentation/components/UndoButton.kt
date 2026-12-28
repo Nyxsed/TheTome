@@ -45,6 +45,7 @@ private val UndoAction.titleRes: Int
         UndoAction.RENAME -> R.string.undo_rename
         UndoAction.ROLE -> R.string.undo_role
         UndoAction.ALIGNMENT -> R.string.undo_alignment
+        UndoAction.RED_HERRING -> R.string.undo_red_herring
         UndoAction.ADD_TOKEN -> R.string.undo_add_token
         UndoAction.DELETE_TOKEN -> R.string.undo_delete_token
         UndoAction.ADD_PLAYER -> R.string.undo_add_player

@@ -46,11 +46,11 @@ class GameStateRepositoryImpl @Inject constructor(
         emitAll(state)
     }
 
-    override suspend fun updateGameState(transform: (GameState) -> GameState) {
+    override suspend fun updateGameState(isUndo: Boolean, transform: (GameState) -> GameState) {
         ensureLoaded()
         mutex.withLock {
             val current = state.value ?: return@withLock
-            val updated = Journal.record(current, transform(current))
+            val updated = Journal.record(current, transform(current), isUndo)
             if (updated == current) return@withLock
             write(updated, journalChanged = current.journal != updated.journal)
         }

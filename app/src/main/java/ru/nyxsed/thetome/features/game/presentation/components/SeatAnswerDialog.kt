@@ -24,11 +24,14 @@ import ru.nyxsed.thetome.ui.theme.DarkPurple
 /** The big number to show a player at the table, with the reasons it may differ. */
 @Composable
 fun SeatAnswerDialog(role: Role, answer: SeatAnswer, onDismiss: () -> Unit) {
-    val value = if (answer.count != null && answer.variance > 0) {
-        "${answer.count} ± ${answer.variance}"
-    } else {
-        answer.count?.toString() ?: "—"
+    val range = answer.range
+    val isWide = range != null && range.first != range.last
+    val value = when {
+        isWide -> "${range!!.first}–${range.last}"
+        answer.count != null && answer.variance > 0 -> "${answer.count} ± ${answer.variance}"
+        else -> answer.count?.toString() ?: "—"
     }
+    val wide = isWide || answer.variance > 0
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -47,8 +50,8 @@ fun SeatAnswerDialog(role: Role, answer: SeatAnswer, onDismiss: () -> Unit) {
             ) {
                 Text(
                     text = value,
-                    fontSize = if (answer.variance > 0) 72.sp else 96.sp,
-                    lineHeight = if (answer.variance > 0) 80.sp else 104.sp,
+                    fontSize = if (wide) 72.sp else 96.sp,
+                    lineHeight = if (wide) 80.sp else 104.sp,
                     fontWeight = FontWeight.Bold,
                     color = DarkPurple,
                 )

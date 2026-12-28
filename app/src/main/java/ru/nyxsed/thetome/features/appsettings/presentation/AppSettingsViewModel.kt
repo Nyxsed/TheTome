@@ -24,6 +24,8 @@ class AppSettingsViewModel @Inject constructor(
 
     val showStoryteller = appSettings.showStoryteller
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
+    val showSeatingHints = appSettings.showSeatingHints
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), true)
     val keepScreenOn = appSettings.keepScreenOn
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
 
@@ -68,6 +70,10 @@ class AppSettingsViewModel @Inject constructor(
 
     fun setShowStoryteller(show: Boolean) {
         viewModelScope.launch { appSettings.setShowStoryteller(show) }
+    }
+
+    fun setShowSeatingHints(show: Boolean) {
+        viewModelScope.launch { appSettings.setShowSeatingHints(show) }
     }
 
     fun setKeepScreenOn(keep: Boolean) {

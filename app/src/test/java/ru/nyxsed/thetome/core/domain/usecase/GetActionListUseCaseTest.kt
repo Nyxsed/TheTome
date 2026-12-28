@@ -25,6 +25,35 @@ class GetActionListUseCaseTest {
             .find { it.role?.roleName == role.roleName }
 
     @Test
+    fun `night order is taken from the phase`() {
+        val players = listOf(
+            Player(id = 0, name = null, role = RoleProvider.Empath),
+            Player(id = 1, name = null, role = RoleProvider.Grandmother),
+            Player(id = 2, name = null, role = RoleProvider.Imp),
+        )
+        val first = getActions(GameState(players = players, currentPhase = GamePhase.FIRST_NIGHT))
+            .mapNotNull { it.role?.roleName }
+        val other = getActions(GameState(players = players, currentPhase = GamePhase.SECOND_NIGHT))
+            .mapNotNull { it.role?.roleName }
+
+        // First night: Empath (56) before Grandmother (59). Other nights: Grandmother (73) before Empath (76).
+        assertTrue(first.indexOf(RoleProvider.Empath.roleName) < first.indexOf(RoleProvider.Grandmother.roleName))
+        assertTrue(other.indexOf(RoleProvider.Grandmother.roleName) < other.indexOf(RoleProvider.Empath.roleName))
+    }
+
+    @Test
+    fun `old roles without split priorities fall back to nightPriority`() {
+        val old = RoleProvider.Chef.copy(
+            firstNightPriority = -1,
+            otherNightPriority = -1,
+            nightPriority = 42,
+        )
+
+        assertEquals(42, old.priorityFor(GamePhase.FIRST_NIGHT))
+        assertEquals(42, old.priorityFor(GamePhase.SECOND_NIGHT))
+    }
+
+    @Test
     fun deadRoleLosesItsHint() {
         val monk = dead(RoleProvider.Monk, 1, GamePhase.SECOND_NIGHT)
         assertNull(night(RoleProvider.Monk, 1, monk))

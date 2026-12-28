@@ -44,6 +44,7 @@ fun AppSettingsScreen(
     onSceneryReferenceClicked: () -> Unit,
 ) {
     val showStoryteller by viewModel.showStoryteller.collectAsState()
+    val showSeatingHints by viewModel.showSeatingHints.collectAsState()
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
     val dayTimerMinutes by viewModel.dayTimerMinutes.collectAsState()
     val serverUrl by viewModel.serverUrl.collectAsState()
@@ -95,6 +96,7 @@ fun AppSettingsScreen(
 
             SettingsCard {
                 SettingSwitch(R.string.text_show_storyteller, showStoryteller, viewModel::setShowStoryteller)
+                SettingSwitch(R.string.text_show_seating_hints, showSeatingHints, viewModel::setShowSeatingHints)
                 SettingSwitch(R.string.text_keep_screen_on, keepScreenOn, viewModel::setKeepScreenOn)
                 DayTimerSetting(dayTimerMinutes, viewModel::setDayTimerMinutes)
             }

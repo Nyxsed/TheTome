@@ -39,7 +39,7 @@ class GetActionListUseCase @Inject constructor() {
             } else {
                 Action(role = role, res = actionId, isDead = isDead, isImpaired = isImpaired)
             }
-        }.sortedBy { it.role?.nightPriority }
+        }.sortedBy { it.role?.priorityFor(phase) }
 
         val startActions = buildList {
             if (phase == GamePhase.PREPARE) {

@@ -43,6 +43,8 @@ fun Reminder(
     actions: List<Action>,
     currentPhase: GamePhase?,
     answer: SeatAnswer? = null,
+    fortuneTellerActive: Boolean = false,
+    onFortuneTellerClick: (() -> Unit)? = null,
     onBeforeClicked: () -> Unit,
     onAfterClicked: () -> Unit,
 ) {
@@ -136,7 +138,7 @@ fun Reminder(
                 ) {
 
                     AnimatedContent(
-                        targetState = action to answer,
+                        targetState = Triple(action, answer, fortuneTellerActive),
                         transitionSpec = {
                             val slideIn = when (direction) {
                                 SlideDirection.LEFT -> slideInHorizontally { -it }
@@ -157,7 +159,7 @@ fun Reminder(
                                 )
                         },
                         label = "action_transition"
-                    ) { (animatedAction, animatedAnswer) ->
+                    ) { (animatedAction, animatedAnswer, animatedFortuneTeller) ->
 
                         Column(
                             modifier = Modifier.wrapContentHeight(),
@@ -225,6 +227,15 @@ fun Reminder(
                                             onClick = { showAnswer = true },
                                         )
                                     }
+                                    if (animatedFortuneTeller && onFortuneTellerClick != null) {
+                                        Spacer(Modifier.height(8.dp))
+                                        HintChip(
+                                            text = stringResource(R.string.fortune_teller_chip),
+                                            isNight = currentPhase.isNight,
+                                            warning = false,
+                                            onClick = onFortuneTellerClick,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -258,12 +269,21 @@ fun Reminder(
 @Composable
 private fun SeatAnswerChip(answer: SeatAnswer, isNight: Boolean, onClick: () -> Unit) {
     val color = if (isNight) Color.White else DarkPurple
+    val range = answer.range
     val text = when {
         answer.count == null -> stringResource(R.string.answer_by_seating_unknown)
+        range != null && range.first != range.last ->
+            stringResource(R.string.answer_by_seating_wide, range.first, range.last)
         answer.variance > 0 -> stringResource(R.string.answer_by_seating_range, answer.count, answer.variance)
         else -> stringResource(R.string.answer_by_seating, answer.count)
     }
     val warn = answer.caveats.any { it != AnswerCaveat.RECLUSE }
+    HintChip(text = text, isNight = isNight, warning = warn, onClick = onClick)
+}
+
+@Composable
+private fun HintChip(text: String, isNight: Boolean, warning: Boolean, onClick: () -> Unit) {
+    val color = if (isNight) Color.White else DarkPurple
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
@@ -275,7 +295,7 @@ private fun SeatAnswerChip(answer: SeatAnswer, isNight: Boolean, onClick: () -> 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(text, color = color, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            if (warn) {
+            if (warning) {
                 Text(
                     text = "⚠ " + stringResource(R.string.answer_may_differ_short),
                     color = if (isNight) Color.Yellow else Color(0xFF8C1C13),
