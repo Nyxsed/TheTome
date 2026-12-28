@@ -4,9 +4,10 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -21,11 +22,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -36,6 +39,7 @@ import ru.nyxsed.thetome.core.domain.models.ItemType
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CircleItem(
     modifier: Modifier = Modifier,
@@ -77,24 +81,35 @@ fun CircleItem(
 
     val haptic = LocalHapticFeedback.current
     val gestureModifier = if (onClick != null || onLongClick != null) {
-        Modifier.pointerInput(onClick, onLongClick) {
-            detectTapGestures(
-                onTap = {
-                    onClick?.invoke()
-                },
-                onLongPress = {
-                    onLongClick?.invoke()
+        Modifier.combinedClickable(
+            onClick = { onClick?.invoke() },
+            onLongClick = onLongClick?.let { action ->
+                {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    action()
                 }
-            )
-        }
+            },
+        )
     } else {
         Modifier
     }
+    val deadLabel = stringResource(R.string.text_dead)
+    val impairedLabel = stringResource(R.string.text_impaired)
+    val description = listOfNotNull(
+        topText?.takeIf { it.isNotBlank() },
+        centerText?.takeIf { it.isNotBlank() },
+        bottomText?.takeIf { it.isNotBlank() },
+        badge,
+        impairedLabel.takeIf { isImpaired },
+        deadLabel.takeIf { !isEnabled && haveGhostVote },
+    ).distinct().joinToString(", ")
 
     Box(
         modifier = modifier
             .then(gestureModifier)
+            .semantics(mergeDescendants = true) {
+                if (description.isNotEmpty()) contentDescription = description
+            }
             .size(size)
             .drawBehind {
                 drawCircle(

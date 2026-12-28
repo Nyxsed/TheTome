@@ -46,7 +46,7 @@ fun ShareDialog(
                     Image(
                         modifier = Modifier.fillMaxWidth(),
                         bitmap = it.asImageBitmap(),
-                        contentDescription = "QR Code",
+                        contentDescription = stringResource(R.string.text_qr_code),
                         contentScale = ContentScale.FillWidth
                     )
                 }

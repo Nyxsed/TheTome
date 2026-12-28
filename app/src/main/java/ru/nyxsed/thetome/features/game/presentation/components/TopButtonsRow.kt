@@ -53,7 +53,7 @@ fun TopButtonsRow(
             },
             icon = {
                 Icon(
-                    contentDescription = "Lock",
+                    contentDescription = stringResource(R.string.text_lock_positions),
                     // open while the circles can be moved freely
                     painter = if (positionMode) {
                         painterResource(R.drawable.ic_lock_open)
@@ -73,7 +73,7 @@ fun TopButtonsRow(
             },
             icon = {
                 Icon(
-                    contentDescription = "Cards",
+                    contentDescription = stringResource(R.string.text_cards_menu),
                     imageVector = Icons.Default.DateRange,
                     modifier = Modifier.size(32.dp),
                     tint = iconTint
@@ -119,7 +119,7 @@ fun TopButtonsRow(
             onClick = onEditClicked,
             icon = {
                 Icon(
-                    contentDescription = "edit",
+                    contentDescription = stringResource(R.string.text_edit),
                     imageVector = Icons.Default.Edit,
                     modifier = Modifier.size(32.dp),
                     tint = iconTint
@@ -132,7 +132,7 @@ fun TopButtonsRow(
             onClick = onAddPlayerClicked,
             icon = {
                 Icon(
-                    contentDescription = "add player",
+                    contentDescription = stringResource(R.string.text_add_player),
                     imageVector = Icons.Default.Add,
                     modifier = Modifier.size(32.dp),
                     tint = iconTint
@@ -145,7 +145,7 @@ fun TopButtonsRow(
             onClick = onJournalClicked,
             icon = {
                 Icon(
-                    contentDescription = "journal",
+                    contentDescription = stringResource(R.string.text_journal),
                     imageVector = Icons.AutoMirrored.Filled.List,
                     modifier = Modifier.size(32.dp),
                     tint = iconTint

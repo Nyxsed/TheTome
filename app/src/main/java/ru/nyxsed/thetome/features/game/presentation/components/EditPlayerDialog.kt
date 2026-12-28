@@ -2,8 +2,11 @@ package ru.nyxsed.thetome.features.game.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
@@ -16,7 +19,9 @@ import androidx.compose.ui.window.Dialog
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.models.ItemType
 import ru.nyxsed.thetome.core.domain.models.Player
+import ru.nyxsed.thetome.core.domain.models.PlayerAlignment
 import ru.nyxsed.thetome.core.domain.models.Role
+import ru.nyxsed.thetome.core.domain.models.RoleType
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 
 @Composable
@@ -25,6 +30,7 @@ fun EditPlayerDialog(
     playerCount: Int,
     onDismissRequest: () -> Unit,
     onChangeName: (Player, String) -> Unit,
+    onChangeAlignment: (Player, PlayerAlignment) -> Unit,
     onChangeAliveStatus: (Player) -> Unit,
     onChangeGhostVote: (Player) -> Unit,
     onShowRolePicker: (Player) -> Unit,
@@ -50,7 +56,10 @@ fun EditPlayerDialog(
             val ghostVoteLabel =
                 if (player.haveGhostVote) stringResource(R.string.text_spend_ghost_vote) else stringResource(R.string.text_return_ghost_vote)
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 if (!roleName.isNullOrEmpty() && !roleAbility.isNullOrEmpty()) {
                     CircleItem(
                         size = 80.dp,
@@ -60,6 +69,28 @@ fun EditPlayerDialog(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(roleAbility)
+                }
+                if (role?.type == RoleType.TRAVELLER) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.text_alignment))
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilterChip(
+                            selected = player.alignment == PlayerAlignment.GOOD,
+                            onClick = { onChangeAlignment(player, PlayerAlignment.GOOD) },
+                            label = { Text(stringResource(R.string.alignment_good)) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        FilterChip(
+                            selected = player.alignment == PlayerAlignment.EVIL,
+                            onClick = { onChangeAlignment(player, PlayerAlignment.EVIL) },
+                            label = { Text(stringResource(R.string.alignment_evil)) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 TextField(

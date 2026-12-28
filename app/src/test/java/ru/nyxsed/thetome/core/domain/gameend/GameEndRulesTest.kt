@@ -1,6 +1,7 @@
 package ru.nyxsed.thetome.core.domain.gameend
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import ru.nyxsed.thetome.core.data.RoleProvider
 import ru.nyxsed.thetome.core.domain.models.GamePhase
@@ -56,6 +57,20 @@ class GameEndRulesTest {
     @Test
     fun `two alive with a demon`() {
         assertEquals(listOf(GameEndReason.TWO_ALIVE), five.kill(1, 2, 3).reasons())
+    }
+
+    @Test
+    fun `a traveller counts as a player for the mayor victory`() {
+        val withTraveller = game(RoleProvider.Imp, RoleProvider.Mayor, RoleProvider.Scapegoat)
+
+        assertTrue(GameEndReason.MAYOR in withTraveller.reasons())
+    }
+
+    @Test
+    fun `a traveller does not stop two alive from ending the game`() {
+        val withTraveller = game(RoleProvider.Imp, RoleProvider.Scapegoat, RoleProvider.Beggar)
+
+        assertEquals(listOf(GameEndReason.TWO_ALIVE), withTraveller.reasons())
     }
 
     @Test

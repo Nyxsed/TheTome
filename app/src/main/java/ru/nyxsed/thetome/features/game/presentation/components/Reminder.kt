@@ -4,16 +4,19 @@ import ru.nyxsed.thetome.core.domain.models.isNight
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.nyxsed.thetome.R
+import ru.nyxsed.thetome.core.domain.answers.AnswerCaveat
+import ru.nyxsed.thetome.core.domain.answers.SeatAnswer
 import ru.nyxsed.thetome.core.domain.models.Action
 import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.ItemType
@@ -37,10 +42,12 @@ fun Reminder(
     action: Action?,
     actions: List<Action>,
     currentPhase: GamePhase?,
+    answer: SeatAnswer? = null,
     onBeforeClicked: () -> Unit,
     onAfterClicked: () -> Unit,
 ) {
     var direction by remember { mutableStateOf(SlideDirection.RIGHT) }
+    var showAnswer by remember { mutableStateOf(false) }
     val iconTint = if (currentPhase.isNight) Color.White else DarkPurple
 
     val filteredActions = remember(actions) {
@@ -111,7 +118,7 @@ fun Reminder(
                     },
                     icon = {
                         Icon(
-                            contentDescription = "before",
+                            contentDescription = stringResource(R.string.text_previous_hint),
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                             modifier = Modifier.size(32.dp),
                             tint = iconTint
@@ -129,7 +136,7 @@ fun Reminder(
                 ) {
 
                     AnimatedContent(
-                        targetState = action,
+                        targetState = action to answer,
                         transitionSpec = {
                             val slideIn = when (direction) {
                                 SlideDirection.LEFT -> slideInHorizontally { -it }
@@ -150,7 +157,7 @@ fun Reminder(
                                 )
                         },
                         label = "action_transition"
-                    ) { animatedAction ->
+                    ) { (animatedAction, animatedAnswer) ->
 
                         Column(
                             modifier = Modifier.wrapContentHeight(),
@@ -210,6 +217,14 @@ fun Reminder(
                                         fontSize = fontSize,
                                         lineHeight = lineHeight
                                     )
+                                    if (animatedAnswer != null) {
+                                        Spacer(Modifier.height(8.dp))
+                                        SeatAnswerChip(
+                                            answer = animatedAnswer,
+                                            isNight = currentPhase.isNight,
+                                            onClick = { showAnswer = true },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -223,12 +238,48 @@ fun Reminder(
                     },
                     icon = {
                         Icon(
-                            contentDescription = "after",
+                            contentDescription = stringResource(R.string.text_next_hint),
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             modifier = Modifier.size(32.dp),
                             tint = iconTint
                         )
                     }
+                )
+            }
+        }
+    }
+
+    val role = action?.role
+    if (showAnswer && role != null && answer != null) {
+        SeatAnswerDialog(role = role, answer = answer, onDismiss = { showAnswer = false })
+    }
+}
+
+@Composable
+private fun SeatAnswerChip(answer: SeatAnswer, isNight: Boolean, onClick: () -> Unit) {
+    val color = if (isNight) Color.White else DarkPurple
+    val text = when {
+        answer.count == null -> stringResource(R.string.answer_by_seating_unknown)
+        answer.variance > 0 -> stringResource(R.string.answer_by_seating_range, answer.count, answer.variance)
+        else -> stringResource(R.string.answer_by_seating, answer.count)
+    }
+    val warn = answer.caveats.any { it != AnswerCaveat.RECLUSE }
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (isNight) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.78f),
+        border = BorderStroke(1.dp, color),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(text, color = color, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            if (warn) {
+                Text(
+                    text = "⚠ " + stringResource(R.string.answer_may_differ_short),
+                    color = if (isNight) Color.Yellow else Color(0xFF8C1C13),
+                    fontSize = 11.sp,
                 )
             }
         }

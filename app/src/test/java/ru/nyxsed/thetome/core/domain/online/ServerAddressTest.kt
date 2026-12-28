@@ -13,6 +13,12 @@ class ServerAddressTest {
     }
 
     @Test
+    fun `plain http is refused when only https is allowed`() {
+        assertNull(ServerAddress.normalize("http://10.0.2.2:8080", allowHttp = false))
+        assertEquals("https://tome.example.com", ServerAddress.normalize("tome.example.com", allowHttp = false))
+    }
+
+    @Test
     fun `things that are not a server address are refused`() {
         listOf(
             "", "   ", "https://", "ftp://example.com", "https://exa mple.com",

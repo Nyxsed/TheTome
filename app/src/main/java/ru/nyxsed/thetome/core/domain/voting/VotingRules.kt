@@ -125,7 +125,12 @@ object VotingRules {
             nominations = game.nominations.map { if (it.id == nominationId) it.copy(executed = true) else it },
             players = game.players?.map {
                 if (it.id == nomination.nomineeId && it.isAlive) {
-                    it.copy(isAlive = false, deathDay = game.currentDay, deathPhase = game.currentPhase)
+                    it.copy(
+                        isAlive = false,
+                        deathDay = game.currentDay,
+                        deathPhase = game.currentPhase,
+                        deathPriority = null,
+                    )
                 } else it
             },
         )

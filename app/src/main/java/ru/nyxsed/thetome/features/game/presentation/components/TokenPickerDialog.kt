@@ -33,9 +33,14 @@ fun TokenPickerDialog(
 
     val availableTokens = remember(chosenRoles, players, fabled) {
 
-        val chosenRolesTokens = chosenRoles?.flatMap { it.tokens } ?: emptyList()
-        val fabledTokens = fabled?.role?.tokens ?: emptyList()
+        // Roles can also be assigned by hand outside the chosen roles (e.g. Travellers).
+        val rolesInPlay = (
+            chosenRoles.orEmpty() +
+                players.orEmpty().mapNotNull { it.role } +
+                listOfNotNull(fabled?.role)
+            ).distinctBy { it.roleName }
 
+        val roleTokens = rolesInPlay.flatMap { it.tokens }
 
         val assignedCounts: Map<Token, Int> =
             (players.orEmpty() + listOfNotNull(fabled))
@@ -44,7 +49,7 @@ fun TokenPickerDialog(
             .eachCount()
 
         val remainingRoleTokens: List<Token> =
-            (chosenRolesTokens + fabledTokens)
+            roleTokens
                 .groupingBy { it }
                 .eachCount()
                 .flatMap { (token, totalCount) ->

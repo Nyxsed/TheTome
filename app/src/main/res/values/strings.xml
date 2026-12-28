@@ -238,7 +238,7 @@
     <string name="action_second_night_grandmother">If the Demon kills the Grandchild, the Grandmother dies</string>
 
     <string name="role_name_exorcist">Exorcist</string>
-    <string name="role_ability_exorcist">Each night✳, choose a player (different to last night): the Demon, if chosen, learns who you are then doesnt wake tonight</string>
+    <string name="role_ability_exorcist">Each night✳, choose a player (different to last night): the Demon, if chosen, learns who you are then doesn\'t wake tonight</string>
     <string name="action_second_night_exorcist">Wake the Exorcist. They point at any player. Mark the chosen player’s character token with the CHOSEN reminder. Put the Exorcist to sleep</string>
 
     <string name="role_name_flowergirl">Flowergirl</string>
@@ -299,7 +299,7 @@
 
 
     <string name="role_name_sailor">Sailor</string>
-    <string name="role_ability_sailor">Each night, choose an alive player: either you or they are drunk until dusk. You cant die</string>
+    <string name="role_ability_sailor">Each night, choose an alive player: either you or they are drunk until dusk. You can\'t die</string>
     <string name="action_second_night_sailor">Wake the Sailor. They point at any player. Put the Sailor to sleep. Either the Sailor or this chosen player becomes drunk—mark them with the DRUNK reminder</string>
     <string name="action_day_sailor">If the sober Sailor is executed, declare that this player is executed but remains alive</string>
 
@@ -308,7 +308,7 @@
     <string name="action_second_night_chambermaid">Wake the Chambermaid. They point at any two alive players except themself. Show the Chambermaid fingers (0, 1, or 2) equaling the number of chosen characters who woke tonight</string>
 
     <string name="role_name_innkeeper">Innkeeper</string>
-    <string name="role_ability_innkeeper">Each night✳, choose 2 players: they cant die tonight, but 1 is drunk until dusk</string>
+    <string name="role_ability_innkeeper">Each night✳, choose 2 players: they can\'t die tonight, but 1 is drunk until dusk</string>
     <string name="action_second_night_innkeeper">Wake the Innkeeper. They point at any two players. Put the Innkeeper to sleep. Mark the two chosen players with SAFE reminders. One of the chosen players becomes drunk—mark them with the DRUNK reminder. The players marked SAFE cannot die tonight</string>
     <string name="action_day_innkeeper">Remove the SAFE reminders, remove the DRUNK reminder</string>
 
@@ -334,7 +334,7 @@
     <string name="action_day_minstrel">if a Minion dies by execution, all other players except Travellers become drunk. put the Minstrel’s EVERYONE IS DRUNK. At dusk tomorrow, all players made drunk by the Minstrel become sober</string>
 
     <string name="role_name_tea_lady">Tea Lady</string>
-    <string name="role_ability_tea_lady">If both your alive neighbors are good, they cant die</string>
+    <string name="role_ability_tea_lady">If both your alive neighbors are good, they can\'t die</string>
     <string name="action_prepare_tea_lady">If both alive neighbours of the Tea Lady are good, mark those neighbours’ character tokens with the Tea Lady’s CANNOT DIE reminders</string>
     <string name="action_day_tea_lady">If both alive neighbours of the Tea Lady are good, mark those neighbours’ character tokens with the Tea Lady’s CANNOT DIE reminders</string>
 
@@ -343,7 +343,7 @@
     <string name="action_day_pacifist">If a good character is executed, declare either that they die or they remain alive</string>
 
     <string name="role_name_fool">Fool</string>
-    <string name="role_ability_fool">The 1st time you die, you dont</string>
+    <string name="role_ability_fool">The 1st time you die, you don\'t</string>
     <string name="action_first_night_fool">If the Fool would die, they remain alive</string>
     <string name="action_second_night_fool">If the Fool would die, they remain alive</string>
     <string name="action_day_fool">If the Fool would die, they remain alive</string>
@@ -361,7 +361,7 @@
     <string name="action_day_moonchild">When you learn that you died, publicly choose 1 alive player.  mark their character token with the DEAD reminder</string>
 
     <string name="role_name_devils_advocate">Devils Advocate</string>
-    <string name="role_ability_devils_advocate">Each night, choose a living player (different to last night): if executed tomorrow, they dont die</string>
+    <string name="role_ability_devils_advocate">Each night, choose a living player (different to last night): if executed tomorrow, they don\'t die</string>
     <string name="action_second_night_devils_advocate">Wake the Devil’s Advocate. They point at any player. Put the Devil’s Advocate to sleep. Mark the chosen player with the SURVIVES EXECUTION reminder</string>
     <string name="action_day_devils_advocate">If a player marked SURVIVES EXECUTION is executed, declare that the player was executed but remains alive</string>
 
@@ -551,7 +551,7 @@
     <string name="role_ability_matron">Each day, you may choose up to 3 sets of 2 players to swap seats. Players may not leave their seats to talk in private</string>
 
     <string name="role_name_voudon">Voudon</string>
-    <string name="role_ability_voudon">Only you and the dead can vote. They dont need a vote token to do so. A 50% majority isnt required</string>
+    <string name="role_ability_voudon">Only you and the dead can vote. They don\'t need a vote token to do so. A 50% majority isn\'t required</string>
     <string name="action_day_voudon">Remind players about Voudon ability</string>
 
     <string name="role_name_judge">Judge</string>
@@ -617,7 +617,7 @@
     <string name="action_prepare_sentinel">Declare that the Sentinel is in play. Add or remove outsider as you wish</string>
 
     <string name="role_name_spirit_of_ivory">Spirit of Ivory</string>
-    <string name="role_ability_spirit_of_ivory">There cant be more than 1 extra evil player</string>
+    <string name="role_ability_spirit_of_ivory">There can\'t be more than 1 extra evil player</string>
     <string name="action_prepare_spirit_of_ivory">Declare that the Spirit of Ivory is in play</string>
 
     <string name="role_name_deus_ex_fiasco">Deus ex Fiasco</string>
@@ -637,7 +637,7 @@
     <string name="action_prepare_bootlegger">Declare that the Bootlegger is in play</string>
 
     <string name="role_name_tor">Tor</string>
-    <string name="role_ability_tor">Players dont know their character or alignment. They learn them when they die</string>
+    <string name="role_ability_tor">Players don\'t know their character or alignment. They learn them when they die</string>
     <string name="action_prepare_tor">Declare that the Tor is in play</string>
 
     <string name="role_name_storm_catcher">Storm Catcher</string>
@@ -665,14 +665,14 @@
     <string name="jinx_bounty_hunter_philosopher">If the Philosopher gains the Bounty Hunter ability, a Townsfolk might turn evil.</string>
     <string name="jinx_cannibal_butler">If the Cannibal gains the Butler ability, the Cannibal learns this.</string>
     <string name="jinx_cannibal_juggler">If the Juggler guesses on their first day and dies by execution, tonight the living Cannibal learns how many guesses the Juggler got correct.</string>
-    <string name="jinx_cannibal_princess">If the Cannibal nominated, executed,  killed the Princess today, the Demon doesnt kill tonight.</string>
+    <string name="jinx_cannibal_princess">If the Cannibal nominated, executed,  killed the Princess today, the Demon doesn\'t kill tonight.</string>
     <string name="jinx_cannibal_zealot">If the Cannibal gains the Zealot ability, the Cannibal learns this.</string>
     <string name="jinx_mathematician_chambermaid">The Chambermaid can detect if the Mathematician will wake tonight.</string>
     <string name="jinx_mathematician_drunk">The Mathematician might learn if the Drunks ability yielded false info or failed to work properly.</string>
     <string name="jinx_mathematician_lunatic">The Mathematician might learn if the Lunatic attacks a different player than the real Demon attacked.</string>
     <string name="jinx_mathematician_marionette">The Mathematician might learn if the Marionettes ability yielded false info or failed to work properly.</string>
     <string name="jinx_magician_legion">The Magician wakes with Legion and might register as evil. Legion knows if a Magician is in play, but not which player it is.</string>
-    <string name="jinx_magician_marionette">If the Magician is alive, the Demon doesnt know which neighbor is the Marionette.</string>
+    <string name="jinx_magician_marionette">If the Magician is alive, the Demon doesn\'t know which neighbor is the Marionette.</string>
     <string name="jinx_magician_spy">When the Spy sees the Grimoire, the Demon and Magicians character tokens are removed.</string>
     <string name="jinx_magician_vizier">If the Vizier is in play, the Magician has no ability but is immune to the Viziers ability.</string>
     <string name="jinx_magician_widow">When the Widow sees the Grimoire, the Demon and Magicians character tokens are removed.</string>
@@ -695,9 +695,9 @@
     <string name="jinx_plague_doctor_wraith">If the Storyteller would gain the Wraith ability, a Minion gains it, and learns this.</string>
     <string name="jinx_recluse_ogre">If the Recluse registers as evil to the Ogre, the Ogre learns that they are evil.</string>
     <string name="jinx_recluse_sage">The Recluse might register as the Demon to the Sage.</string>
-    <string name="jinx_boffin_cult_leader">If the Demon has the Cult Leader ability, they cant turn good due to this ability.</string>
+    <string name="jinx_boffin_cult_leader">If the Demon has the Cult Leader ability, they can\'t turn good due to this ability.</string>
     <string name="jinx_boffin_drunk">The Demon cannot have the Drunk ability.</string>
-    <string name="jinx_boffin_goon">If the Demon has the Goon ability, they cant turn good due to this ability.</string>
+    <string name="jinx_boffin_goon">If the Demon has the Goon ability, they can\'t turn good due to this ability.</string>
     <string name="jinx_boffin_heretic">The Demon cannot have the Heretic ability.</string>
     <string name="jinx_boffin_ogre">The Demon cannot have the Ogre ability.</string>
     <string name="jinx_boffin_politician">The Demon cannot have the Politician ability.</string>
@@ -709,11 +709,11 @@
     <string name="jinx_marionette_lil_monsta">If there would be a Marionette in play, they enter play after the Demon  must start as their neighbor.</string>
     <string name="jinx_marionette_summoner">If there would be a Marionette in play, they enter play after the Demon  must start as their neighbor.</string>
     <string name="jinx_mastermind_vigormortis">A Mastermind that has their ability keeps it if the Vigormortis dies.</string>
-    <string name="jinx_pit_hag_cult_leader">If the Pit-Hag turns an evil player into the Cult Leader, they cant turn good due to their own ability.</string>
+    <string name="jinx_pit_hag_cult_leader">If the Pit-Hag turns an evil player into the Cult Leader, they can\'t turn good due to their own ability.</string>
     <string name="jinx_pit_hag_damsel">If a Pit-Hag creates a Damsel, the Storyteller chooses which player it is.</string>
-    <string name="jinx_pit_hag_goon">If the Pit-Hag turns an evil player into the Goon, they cant turn good due to their own ability.</string>
-    <string name="jinx_pit_hag_ogre">If the Pit-Hag turns an evil player into the Ogre, they cant turn good due to their own ability.</string>
-    <string name="jinx_pit_hag_politician">If the Pit-Hag turns an evil player into the Politician, they cant turn good due to their own ability.</string>
+    <string name="jinx_pit_hag_goon">If the Pit-Hag turns an evil player into the Goon, they can\'t turn good due to their own ability.</string>
+    <string name="jinx_pit_hag_ogre">If the Pit-Hag turns an evil player into the Ogre, they can\'t turn good due to their own ability.</string>
+    <string name="jinx_pit_hag_politician">If the Pit-Hag turns an evil player into the Politician, they can\'t turn good due to their own ability.</string>
     <string name="jinx_pit_hag_idiot">If there is a spare token, the Pit-Hag can create an extra Idiot. If so, the drunk Idiot might change.</string>
     <string name="jinx_scarlet_woman_al_hadikhia">If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman becomes the Scarlet Woman again.</string>
     <string name="jinx_scarlet_woman_fang_gu">If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman remains the Scarlet Woman.</string>
@@ -731,10 +731,10 @@
     <string name="jinx_summoner_preacher">If the living Summoner has no ability, the Storyteller has the Summoner ability.</string>
     <string name="jinx_summoner_pukka">The Summoner may summon a Pukka on the 2nd night instead of the 3rd.</string>
     <string name="jinx_summoner_zombuul">If the Summoner summons a dead player into the Zombuul, the Zombuul has already "died once".</string>
-    <string name="jinx_vizier_alsaahir">The Storyteller doesnt declare the Vizier is in play.</string>
+    <string name="jinx_vizier_alsaahir">The Storyteller doesn\'t declare the Vizier is in play.</string>
     <string name="jinx_vizier_courtier">If the Vizier loses their ability, they learn this, and cannot die during the day.</string>
     <string name="jinx_vizier_fearmonger">The Vizier wakes with the Fearmonger, learns who they choose and cannot choose to immediately execute that player.</string>
-    <string name="jinx_vizier_investigator">The Storyteller doesnt declare the Vizier is in play.</string>
+    <string name="jinx_vizier_investigator">The Storyteller doesn\'t declare the Vizier is in play.</string>
     <string name="jinx_vizier_politician">The Politician might register as evil to the Vizier.</string>
     <string name="jinx_vizier_preacher">If the Vizier loses their ability, they learn this, and cannot die during the day.</string>
     <string name="jinx_vizier_zealot">The Zealot might register as evil to the Vizier.</string>
@@ -786,7 +786,7 @@
     <string name="jinx_yaggababble_exorcist">If the Exorcist chooses the Yaggababble, the Yaggababble does not kill tonight.</string>
     
     
-    <string name="jinx_nightwatchman_riot">If no one dies at night, and a player marked "Attention" is the 1st nominee the next day, they dont die immediately. In this case, the Nightwatchman doesnt die from their ability, and the Nightwatchman cannot prevent other players from dying.</string>
+    <string name="jinx_nightwatchman_riot">If no one dies at night, and a player marked "Attention" is the 1st nominee the next day, they don\'t die immediately. In this case, the Nightwatchman doesn\'t die from their ability, and the Nightwatchman cannot prevent other players from dying.</string>
     <string name="jinx_nightwatchman_werewolf">If the Nightwatchman protects a good player attacked by the Werewolf, only the Nightwatchman dies that night.</string>
     <string name="jinx_opera_singer_atheist">If the Storyteller is executed, good wins.</string>
     <string name="jinx_opera_singer_widow">Only 1 jinxed character can be in play.</string>
@@ -1002,4 +1002,48 @@
     <string name="game_end_note_evil_twin">Good cannot win while both twins are alive.</string>
     <string name="game_end_note_zombuul">The Zombuul only seems dead after the first death.</string>
     <string name="game_end_note_impaired">This player is drunk or poisoned: the ability may not work.</string>
+
+    <!-- Reference -->
+    <string name="reference_search">Search roles</string>
+    <string name="reference_all_sceneries">All sceneries</string>
+    <string name="reference_role_ability">Ability</string>
+    <string name="reference_role_tokens">Reminder tokens</string>
+    <string name="reference_role_hints">Storyteller hints</string>
+    <string name="reference_role_jinxes">Jinxes</string>
+    <string name="reference_hint_prepare">Preparation</string>
+    <string name="reference_hint_first_night">First night</string>
+    <string name="reference_hint_other_night">Other nights</string>
+    <string name="reference_hint_day">Day</string>
+    <string name="reference_wiki_examples">Examples and tips on the wiki</string>
+    <string name="reference_empty">No roles found</string>
+    <string name="reference_close">Close</string>
+    <string name="reference_jinx_with">With %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="text_back">Back</string>
+    <string name="text_impaired">Drunk or poisoned</string>
+    <string name="text_lock_positions">Free seat positions</string>
+    <string name="text_cards_menu">Cards</string>
+    <string name="text_edit">Edit</string>
+    <string name="text_add_player">Add player</string>
+    <string name="text_previous_hint">Previous hint</string>
+    <string name="text_next_hint">Next hint</string>
+    <string name="text_random_roles">Random roles</string>
+    <string name="text_qr_code">QR code</string>
+
+    <!-- Traveller alignment and seating answers -->
+    <string name="undo_alignment">alignment</string>
+    <string name="text_alignment">Alignment</string>
+    <string name="alignment_good">Good</string>
+    <string name="alignment_evil">Evil</string>
+    <string name="answer_by_seating">By seating: %1$d</string>
+    <string name="answer_by_seating_range">By seating: %1$d ± %2$d</string>
+    <string name="answer_by_seating_unknown">By seating: —</string>
+    <string name="answer_may_differ_short">may differ</string>
+    <string name="answer_may_differ_title">The answer may differ:</string>
+    <string name="answer_caveat_impaired">The player is drunk or poisoned: the answer can be anything.</string>
+    <string name="answer_caveat_recluse">The Recluse can register as evil: the number may be off by one.</string>
+    <string name="answer_caveat_traveller">A Traveller has no chosen alignment and is counted as good.</string>
+    <string name="answer_caveat_no_pair">There is no Demon or Minion to measure the distance.</string>
+    <string name="answer_hint_note">A seating hint only. The Storyteller decides what to tell.</string>
 </resources>

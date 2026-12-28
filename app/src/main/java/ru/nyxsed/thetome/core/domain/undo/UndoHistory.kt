@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Nomination
 import ru.nyxsed.thetome.core.domain.models.Player
@@ -19,6 +20,7 @@ enum class UndoAction {
     GHOST_VOTE,
     RENAME,
     ROLE,
+    ALIGNMENT,
     ADD_TOKEN,
     DELETE_TOKEN,
     ADD_PLAYER,
@@ -54,12 +56,23 @@ private fun GameState.restore(snapshot: UndoSnapshot) = copy(
     nominations = snapshot.nominations,
 )
 
+/** Where the game stands in time. Not compared by [UndoHistory.last]: changing hints keeps undo. */
+data class UndoPosition(
+    val phase: GamePhase,
+    val day: Int,
+    val actionIndex: Int,
+)
+
+private fun GameState.undoPosition() = UndoPosition(currentPhase, currentDay, actionIndex)
+
 data class UndoEntry(
     val action: UndoAction,
     /** Whom the action was about, null for actions on the whole table. */
     val player: Player?,
     val before: UndoSnapshot,
     val after: UndoSnapshot,
+    val beforePosition: UndoPosition,
+    val afterPosition: UndoPosition,
 )
 
 /**
@@ -76,7 +89,9 @@ class UndoHistory @Inject constructor() {
         val old = before.undoSnapshot()
         val new = after.undoSnapshot()
         if (old == new) return
-        _entries.update { (it + UndoEntry(action, player, old, new)).takeLast(LIMIT) }
+        _entries.update {
+            (it + UndoEntry(action, player, old, new, before.undoPosition(), after.undoPosition())).takeLast(LIMIT)
+        }
     }
 
     /** The action that [undo] would take back from [game], null if there is none. */
@@ -87,7 +102,22 @@ class UndoHistory @Inject constructor() {
     fun undo(game: GameState): GameState? {
         val entry = last(game) ?: return null
         _entries.update { it.dropLast(1) }
-        return game.restore(entry.before)
+        val restored = game.restore(entry.before)
+        val movedInTime = entry.beforePosition.phase != entry.afterPosition.phase ||
+            entry.beforePosition.day != entry.afterPosition.day
+        // An action that also ended a phase, like "execute and end day", brings the day back,
+        // but only while the game is still in the phase that action left it in.
+        val stillRightAfter = game.currentPhase == entry.afterPosition.phase &&
+            game.currentDay == entry.afterPosition.day
+        return if (movedInTime && stillRightAfter) {
+            restored.copy(
+                currentPhase = entry.beforePosition.phase,
+                currentDay = entry.beforePosition.day,
+                actionIndex = entry.beforePosition.actionIndex,
+            )
+        } else {
+            restored
+        }
     }
 
     fun clear() {

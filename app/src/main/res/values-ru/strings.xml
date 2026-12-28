@@ -986,4 +986,48 @@
     <string name="game_end_note_evil_twin">Добро не может победить, пока живы оба близнеца.</string>
     <string name="game_end_note_zombuul">Зомбул после первой смерти только кажется мёртвым.</string>
     <string name="game_end_note_impaired">Игрок пьян или отравлен: способность может не действовать.</string>
+
+    <!-- Reference -->
+    <string name="reference_search">Поиск ролей</string>
+    <string name="reference_all_sceneries">Все сценарии</string>
+    <string name="reference_role_ability">Способность</string>
+    <string name="reference_role_tokens">Жетоны-напоминания</string>
+    <string name="reference_role_hints">Подсказки ведущему</string>
+    <string name="reference_role_jinxes">Сглазы</string>
+    <string name="reference_hint_prepare">Подготовка</string>
+    <string name="reference_hint_first_night">Первая ночь</string>
+    <string name="reference_hint_other_night">Другие ночи</string>
+    <string name="reference_hint_day">День</string>
+    <string name="reference_wiki_examples">Примеры и советы в вики</string>
+    <string name="reference_empty">Роли не найдены</string>
+    <string name="reference_close">Закрыть</string>
+    <string name="reference_jinx_with">Вместе с: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="text_back">Назад</string>
+    <string name="text_impaired">Пьян или отравлен</string>
+    <string name="text_lock_positions">Свободное расположение игроков</string>
+    <string name="text_cards_menu">Карточки</string>
+    <string name="text_edit">Изменить</string>
+    <string name="text_add_player">Добавить игрока</string>
+    <string name="text_previous_hint">Предыдущая подсказка</string>
+    <string name="text_next_hint">Следующая подсказка</string>
+    <string name="text_random_roles">Случайные роли</string>
+    <string name="text_qr_code">QR-код</string>
+
+    <!-- Traveller alignment and seating answers -->
+    <string name="undo_alignment">сторона</string>
+    <string name="text_alignment">Сторона</string>
+    <string name="alignment_good">Добрый</string>
+    <string name="alignment_evil">Злой</string>
+    <string name="answer_by_seating">По рассадке: %1$d</string>
+    <string name="answer_by_seating_range">По рассадке: %1$d ± %2$d</string>
+    <string name="answer_by_seating_unknown">По рассадке: —</string>
+    <string name="answer_may_differ_short">может отличаться</string>
+    <string name="answer_may_differ_title">Ответ может отличаться:</string>
+    <string name="answer_caveat_impaired">Игрок пьян или отравлен: ответ может быть любым.</string>
+    <string name="answer_caveat_recluse">Затворник может засчитаться как злой: число может отличаться на ±1.</string>
+    <string name="answer_caveat_traveller">У Путешественника не выбрана сторона: он считается добрым.</string>
+    <string name="answer_caveat_no_pair">Нет Демона или Приспешника для расчёта расстояния.</string>
+    <string name="answer_hint_note">Это только подсказка по рассадке. Что сказать игроку, решает ведущий.</string>
 </resources>

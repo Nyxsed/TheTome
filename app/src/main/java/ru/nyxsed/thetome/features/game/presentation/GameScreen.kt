@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.nyxsed.thetome.R
+import ru.nyxsed.thetome.core.domain.answers.SeatAnswers
 import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
 import ru.nyxsed.thetome.core.data.RoleProvider.Djinn
 import ru.nyxsed.thetome.core.domain.gameend.GameEndReminder
@@ -111,6 +112,7 @@ fun GameScreen(
         onChangeAliveStatus = { viewModel.changeAliveStatus(it) },
         onChangeGhostVoteStatus = { viewModel.onChangeGhostVoteStatus(it) },
         onRenamePlayer = { player, name -> viewModel.renamePlayer(player, name) },
+        onChangeAlignment = { player, alignment -> viewModel.changeAlignment(player, alignment) },
         onChangeRole = { player, role -> viewModel.changeRole(player, role) },
         onChangeBluffs = { viewModel.changeDemonBluffs(it) },
         onMoveToPreviousAction = { viewModel.moveToPreviousAction() },
@@ -159,6 +161,7 @@ fun GameContent(
     onChangeAliveStatus: (Player) -> Unit,
     onChangeGhostVoteStatus: (Player) -> Unit,
     onRenamePlayer: (Player, String) -> Unit,
+    onChangeAlignment: (Player, PlayerAlignment) -> Unit,
     onChangeRole: (Player, Role?) -> Unit,
     onChangeBluffs: (List<Role?>) -> Unit,
     onMoveToPreviousAction: () -> Unit,
@@ -242,6 +245,7 @@ fun GameContent(
         onChangeAliveStatus = onChangeAliveStatus,
         onChangeGhostVoteStatus = onChangeGhostVoteStatus,
         onRenamePlayer = onRenamePlayer,
+        onChangeAlignment = onChangeAlignment,
         onChangeRole = onChangeRole,
         onAddToken = onAddToken,
         onDeletePlayer = onDeletePlayer,
@@ -607,11 +611,13 @@ private fun ReminderSection(
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
 ) {
+    val answer = remember(state) { SeatAnswers.forCurrentAction(state) }
     Reminder(
         modifier = modifier,
         action = state.currentAction,
         actions = state.actions,
         currentPhase = state.currentPhase,
+        answer = answer,
         onBeforeClicked = onMoveToPreviousAction,
         onAfterClicked = onMoveToNextAction,
     )
@@ -628,6 +634,7 @@ private fun DialogsHandler(
     onChangeAliveStatus: (Player) -> Unit,
     onChangeGhostVoteStatus: (Player) -> Unit,
     onRenamePlayer: (Player, String) -> Unit,
+    onChangeAlignment: (Player, PlayerAlignment) -> Unit,
     onChangeRole: (Player, Role?) -> Unit,
     onAddToken: (Player, Token) -> Unit,
     onDeletePlayer: (Player) -> Unit,
@@ -674,6 +681,10 @@ private fun DialogsHandler(
             onChangeAliveStatus = {
                 onChangeAliveStatus(it)
                 dialogState.targetEditPlayer = null
+            },
+            onChangeAlignment = { player, alignment ->
+                onChangeAlignment(player, alignment)
+                dialogState.targetEditPlayer = player.copy(alignment = alignment)
             },
             onChangeGhostVote = {
                 onChangeGhostVoteStatus(it)

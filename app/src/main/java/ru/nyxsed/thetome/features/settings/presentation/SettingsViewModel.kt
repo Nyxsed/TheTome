@@ -69,7 +69,13 @@ class SettingsViewModel @Inject constructor(
 
     fun changePlayerCount(playerCount: Int) {
         val distribution = roleDistributionUseCase(playerCount)
-        _state.update { it.copy(playerCount = playerCount, roleDistribution = distribution) }
+        _state.update { state ->
+            state.copy(
+                playerCount = playerCount,
+                roleDistribution = distribution,
+                chosenRoles = state.chosenRoles.take(playerCount),
+            )
+        }
     }
 
     fun changeScenery(selectedScenery: Scenery) {
@@ -147,6 +153,9 @@ class SettingsViewModel @Inject constructor(
         val currentState = _state.value
         val newRoles = currentState.chosenRoles.toMutableList()
 
+        val canAdd = newRoles.size < currentState.playerCount &&
+            newRoles.count { it.type == role.type } < (currentState.roleDistribution[role.type] ?: 0)
+
         if (currentState.allowMultipleRoles) {
             if (wasSelected) {
                 // Удаляем эту и все следующие копии
@@ -165,17 +174,15 @@ class SettingsViewModel @Inject constructor(
                         }
                     }
                 }
-            } else {
+            } else if (canAdd) {
                 // Добавляем новую копию
-                if (newRoles.size < currentState.playerCount) {
-                    newRoles.add(role)
-                }
+                newRoles.add(role)
             }
         } else {
 
             if (newRoles.contains(role)) {
                 newRoles.removeAll { it == role }
-            } else if (newRoles.size < currentState.playerCount) {
+            } else if (canAdd) {
                 newRoles.add(role)
             }
         }

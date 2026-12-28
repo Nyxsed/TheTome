@@ -3,6 +3,7 @@ package ru.nyxsed.thetome.core.domain.undo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Player
 
@@ -38,6 +39,25 @@ class UndoHistoryTest {
         val after = rename(start, "Boris")
 
         assertNull(history.undo(after.renamed("Gleb")))
+    }
+
+    @Test
+    fun `undoing an action that ended the day brings the day back`() {
+        val before = start.copy(currentPhase = GamePhase.DAY, currentDay = 1, actionIndex = 4)
+        val after = before.renamed("Boris").copy(currentPhase = GamePhase.SECOND_NIGHT, actionIndex = 0)
+        history.record(UndoAction.EXECUTION, null, before, after)
+
+        assertEquals(before, history.undo(after))
+    }
+
+    @Test
+    fun `an ended day is not brought back after moving on`() {
+        val before = start.copy(currentPhase = GamePhase.DAY, currentDay = 1, actionIndex = 4)
+        val after = before.renamed("Boris").copy(currentPhase = GamePhase.SECOND_NIGHT, actionIndex = 0)
+        history.record(UndoAction.EXECUTION, null, before, after)
+
+        val movedOn = after.copy(currentPhase = GamePhase.DAY, currentDay = 2, actionIndex = 0)
+        assertEquals(before.copy(currentPhase = GamePhase.DAY, currentDay = 2, actionIndex = 0), history.undo(movedOn))
     }
 
     @Test

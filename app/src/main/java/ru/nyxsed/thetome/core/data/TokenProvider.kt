@@ -71,7 +71,7 @@ object TokenProvider {
     val GossipKill = Token(nameResId = R.string.token_kill, iconRes = R.drawable.icon_gossip)
 
     val CourtierDrunk = Token(nameResId = R.string.token_drunk, iconRes = R.drawable.icon_courtier)
-    val CourtierNoAbility = Token(nameResId = R.string.token_no_ability, iconRes = R.drawable.icon_gossip)
+    val CourtierNoAbility = Token(nameResId = R.string.token_no_ability, iconRes = R.drawable.icon_courtier)
 
     val ProfessorNoAbility = Token(nameResId = R.string.token_no_ability, iconRes = R.drawable.icon_professor)
 

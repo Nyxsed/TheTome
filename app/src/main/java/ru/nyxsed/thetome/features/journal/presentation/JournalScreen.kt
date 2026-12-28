@@ -59,7 +59,7 @@ fun JournalScreen(
                     icon = {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "back",
+                            contentDescription = stringResource(R.string.text_back),
                             modifier = Modifier.size(32.dp),
                             tint = DarkPurple
                         )

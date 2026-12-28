@@ -47,6 +47,12 @@ android {
         // Only the app's own languages; library translations (Compose, Material, ...) are dropped.
         localeFilters += listOf("en", "ru")
     }
+    bundle {
+        language {
+            // Online role cards send strings in both languages, so all of them must be in the bundle.
+            enableSplit = false
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true

@@ -192,6 +192,8 @@ class GameViewModel @Inject constructor(
 
     fun changeAliveStatus(player: Player) {
         change(if (player.isAlive) UndoAction.DEATH else UndoAction.REVIVAL, player) { currentState ->
+            val deathPriority = currentState.currentAction?.role?.nightPriority
+                ?.takeIf { currentState.currentPhase.isNight }
             val updatedPlayers = currentState.players?.map { currentPlayer ->
                 if (currentPlayer.id != player.id) return@map currentPlayer
                 val dies = currentPlayer.isAlive
@@ -199,6 +201,7 @@ class GameViewModel @Inject constructor(
                     isAlive = !dies,
                     deathDay = currentState.currentDay.takeIf { dies },
                     deathPhase = currentState.currentPhase.takeIf { dies },
+                    deathPriority = deathPriority.takeIf { dies },
                 )
             }
             currentState.copy(players = updatedPlayers)
@@ -226,10 +229,28 @@ class GameViewModel @Inject constructor(
     }
 
 
+    fun changeAlignment(player: Player, alignment: PlayerAlignment?) {
+        change(UndoAction.ALIGNMENT, player) { currentState ->
+            val updatedPlayers = currentState.players?.map { currentPlayer ->
+                if (currentPlayer.id == player.id) currentPlayer.copy(alignment = alignment) else currentPlayer
+            }
+            currentState.copy(players = updatedPlayers)
+        }
+    }
+
+
     fun changeRole(player: Player, role: Role?) {
         change(UndoAction.ROLE, player) { currentState ->
             val updatedPlayers = currentState.players?.map { currentPlayer ->
-                if (currentPlayer == player) currentPlayer.copy(role = role, shownRole = null) else currentPlayer
+                if (currentPlayer == player) {
+                    currentPlayer.copy(
+                        role = role,
+                        shownRole = null,
+                        alignment = if (role?.type == RoleType.TRAVELLER) currentPlayer.alignment else null,
+                    )
+                } else {
+                    currentPlayer
+                }
             }
 
             val updatedFabled =
@@ -315,9 +336,17 @@ class GameViewModel @Inject constructor(
 
     /** The answer to the question asked on the last hint of the day. */
     fun executeAndEndDay(nomination: Nomination) {
-        execute(nomination)
+        val before = _state.value
+        val nominee = before.players?.find { it.id == nomination.nomineeId }
+        _voting.value = null
+
+        // save the death while it is still the day, so the journal records it there
+        _state.value = VotingRules.execute(before, nomination.id)
+        saveGameState()
+
         _state.update { it.copy(currentPhase = GamePhase.SECOND_NIGHT, actionIndex = 0) }
         updateCurrentAction()
+        undoHistory.record(UndoAction.EXECUTION, nominee, before, _state.value)
     }
 
 

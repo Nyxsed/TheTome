@@ -240,11 +240,16 @@ class OnlineSession(
 
     /** Makes a new room. Players of the old one have to scan the new code. */
     suspend fun createRoom(serverUrl: String) {
+        val oldRoom = settings.room.first()
         val room = rooms.createRoom(serverUrl)
         // ids of an earlier room mean nothing in this one
         updateSeats(SeatSync::unlinkAll)
         settings.updateOutbox { RoundOutbox() }
         settings.saveRoom(room)
+        // Closing the old room is best effort: the new one must not wait for an unreachable server.
+        if (oldRoom != null && oldRoom != room) {
+            scope.launch { runCatching { rooms.closeRoom(oldRoom) } }
+        }
     }
 
     /** After another device took the room over. */

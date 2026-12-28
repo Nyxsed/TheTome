@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.data.SceneryProvider
+import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.Scenery
 import ru.nyxsed.thetome.core.domain.online.wikiPageUrl
 import ru.nyxsed.thetome.ui.theme.DarkPurple
@@ -31,6 +32,7 @@ import ru.nyxsed.thetome.ui.theme.ScreenCard
 @Composable
 fun SceneryReferenceScreen(onBackClicked: () -> Unit) {
     var expandedName by rememberSaveable { mutableStateOf<Int?>(null) }
+    var detailRole by remember { mutableStateOf<Role?>(null) }
     val uriHandler = LocalUriHandler.current
     val wikiUrl = stringResource(R.string.url_wiki)
     val openWiki = { page: String ->
@@ -51,9 +53,17 @@ fun SceneryReferenceScreen(onBackClicked: () -> Unit) {
                 }
             }
             if (expanded) {
-                roleItems(scenery.roles, keyPrefix = "${scenery.sceneryNameRes}:")
+                roleItems(
+                    roles = scenery.roles,
+                    keyPrefix = "${scenery.sceneryNameRes}:",
+                    onRoleClick = { detailRole = it },
+                )
             }
         }
+    }
+
+    detailRole?.let { role ->
+        RoleDetailDialog(role = role, onDismiss = { detailRole = null })
     }
 }
 

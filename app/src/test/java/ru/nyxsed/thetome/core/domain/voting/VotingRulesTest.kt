@@ -3,6 +3,7 @@ package ru.nyxsed.thetome.core.domain.voting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import ru.nyxsed.thetome.core.data.RoleProvider
 import ru.nyxsed.thetome.core.domain.journal.Journal
 import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.GameState
@@ -34,6 +35,16 @@ class VotingRulesTest {
         assertNull(VotingRules.onBlock(tie))
         assertEquals(VoteOutcome.TIE, VotingRules.outcome(tie, tie.nominations.last()))
         assertEquals(3, VotingRules.onBlock(tie.vote(2, 3, 4))?.nomineeId)
+    }
+
+    @Test
+    fun `living travellers count toward the execution threshold`() {
+        val players = start.players!!.toMutableList()
+        players[4] = players[4].copy(role = RoleProvider.Scapegoat)
+        val game = start.copy(players = players)
+
+        // 5 living players including a Traveller need 3 votes, not 2.
+        assertEquals(3, VotingRules.required(game, isExile = false))
     }
 
     @Test

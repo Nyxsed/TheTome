@@ -18,4 +18,14 @@ data class SettingsState(
     val wasOnline: Boolean = false,
     /** Whether the app settings hold a server address an online game can use. */
     val hasServer: Boolean = false,
-)
+) {
+    /** The chosen roles match the distribution for [playerCount] (Townsfolk, Outsider, Minion, Demon). */
+    val hasValidRoleDistribution: Boolean
+        get() = ROLE_TYPES.all { type ->
+            chosenRoles.count { it.type == type } == (roleDistribution[type] ?: 0)
+        }
+
+    private companion object {
+        val ROLE_TYPES = listOf(RoleType.TOWNSFOLK, RoleType.OUTSIDER, RoleType.MINION, RoleType.DEMON)
+    }
+}

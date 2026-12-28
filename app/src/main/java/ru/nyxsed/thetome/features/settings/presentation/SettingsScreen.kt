@@ -72,6 +72,7 @@ fun SettingsContent(
 ) {
     val configuration = LocalConfiguration.current
     val canStart = state.chosenRoles.size == state.playerCount &&
+        state.hasValidRoleDistribution &&
         (!state.isOnline || state.hasServer)
     val startText = if (state.isOnline) R.string.text_to_lobby else R.string.text_start_game
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
@@ -461,7 +462,7 @@ fun PlayerCountSlider(
                 icon = {
                     Icon(
                         modifier = Modifier.size(24.dp),
-                        contentDescription = "Random",
+                        contentDescription = stringResource(R.string.text_random_roles),
                         painter = painterResource(R.drawable.ic_dice),
                         tint = Color.White
                     )
@@ -652,11 +653,8 @@ fun RoleSelector(
                         val isSelected = copyNum <= selectedCount
 
                         // Определяем, на какую именно копию кликаем
-                        val isEnabled = if (allowMultipleRoles) {
-                            true
-                        } else {
-                            isSelected || (selectedRolesCountByType < maxForType && selectedRoles.size < maxSelection)
-                        }
+                        val isEnabled = isSelected ||
+                            (selectedRolesCountByType < maxForType && selectedRoles.size < maxSelection)
 
                         CircleItem(
                             itemType = ItemType.PLAYER_CIRCLE,

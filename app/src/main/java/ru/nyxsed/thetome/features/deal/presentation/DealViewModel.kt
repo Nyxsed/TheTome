@@ -78,7 +78,13 @@ class DealViewModel @Inject constructor(
         viewModelScope.launch {
             games.updateGameState { game ->
                 val seats = game.players.orEmpty().mapIndexed { index, seat ->
-                    if (index == seatIndex) DealRules.withRole(seat, role) else seat
+                    if (index == seatIndex) {
+                        DealRules.withRole(seat, role).copy(
+                            alignment = if (role?.type == RoleType.TRAVELLER) seat.alignment else null,
+                        )
+                    } else {
+                        seat
+                    }
                 }
                 game.copy(
                     players = seats,

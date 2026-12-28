@@ -72,7 +72,11 @@ fun AppNavHost(
             composable("settings") {
                 SettingsScreen(
                     onStartGameClicked = { pickRoleEnabled ->
-                        navController.navigate(if (pickRoleEnabled) "pick_role" else "game")
+                        navController.navigate(if (pickRoleEnabled) "pick_role" else "game") {
+                            // a new game replaces the previous one instead of stacking another
+                            popUpTo("start") { inclusive = false }
+                            launchSingleTop = true
+                        }
                     },
                     onLobbyClicked = { navController.navigate("lobby") }
                 )
@@ -102,7 +106,12 @@ fun AppNavHost(
             }
             composable("pick_role") {
                 PickRoleScreen(
-                    onNewGameClicked = { navController.navigate("game") },
+                    onNewGameClicked = {
+                        navController.navigate("game") {
+                            popUpTo("start") { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
                     onRoleClicked = { stringResourceId, roles ->
                         val cleanRoles = roles?.filterNotNull()
                         val rolesJson = Json.encodeToString(cleanRoles)
@@ -119,7 +128,7 @@ fun AppNavHost(
             composable("game") {
                 GameScreen(
                     onJournalClicked = { navController.navigate("journal") { launchSingleTop = true } },
-                    onEditGameClicked = { navController.navigate("settings") },
+                    onEditGameClicked = { navController.navigate("settings") { launchSingleTop = true } },
                     onLobbyClicked = { navController.navigate("lobby") },
                     onRolesClicked = { navController.navigate("roles") },
                     onCardClicked = { stringResourceId, roles ->

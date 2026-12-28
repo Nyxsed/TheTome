@@ -1,9 +1,11 @@
 package ru.nyxsed.thetome.features.appsettings.presentation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -14,14 +16,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import ru.nyxsed.thetome.BuildConfig
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.online.ServerAddress
 import ru.nyxsed.thetome.core.domain.timer.DayTimer
@@ -41,6 +47,12 @@ fun AppSettingsScreen(
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
     val dayTimerMinutes by viewModel.dayTimerMinutes.collectAsState()
     val serverUrl by viewModel.serverUrl.collectAsState()
+
+    val close = {
+        viewModel.commitServerUrl()
+        onBackClicked()
+    }
+    BackHandler(onBack = close)
 
     GameScreenBackground(null)
 
@@ -67,11 +79,11 @@ fun AppSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PlainIconButton(
-                    onClick = onBackClicked,
+                    onClick = close,
                     icon = {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "back",
+                            contentDescription = stringResource(R.string.text_back),
                             modifier = Modifier.size(32.dp),
                             tint = DarkPurple
                         )
@@ -89,7 +101,12 @@ fun AppSettingsScreen(
 
             SettingsCard {
                 SectionTitle(R.string.text_online_game)
-                ServerAddressField(serverUrl, viewModel::changeServerUrl)
+                ServerAddressField(
+                    serverUrl = serverUrl,
+                    allowHttp = BuildConfig.DEBUG,
+                    onServerUrlChanged = viewModel::changeServerUrl,
+                    onCommit = viewModel::commitServerUrl,
+                )
             }
 
             SettingsCard {
@@ -198,10 +215,22 @@ private fun StepperButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ServerAddressField(serverUrl: String, onServerUrlChanged: (String) -> Unit) {
-    val invalid = ServerAddress.normalize(serverUrl) == null
+private fun ServerAddressField(
+    serverUrl: String,
+    allowHttp: Boolean,
+    onServerUrlChanged: (String) -> Unit,
+    onCommit: () -> Unit,
+) {
+    val invalid = ServerAddress.normalize(serverUrl, allowHttp = allowHttp) == null
+    var hadFocus by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     OutlinedTextField(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged { state ->
+                if (hadFocus && !state.isFocused) onCommit()
+                hadFocus = state.isFocused
+            },
         value = serverUrl,
         onValueChange = onServerUrlChanged,
         label = { Text(stringResource(R.string.text_server_address)) },
@@ -212,7 +241,11 @@ private fun ServerAddressField(serverUrl: String, onServerUrlChanged: (String) -
         },
         isError = invalid && serverUrl.isNotBlank(),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = {
+            focusManager.clearFocus()
+            onCommit()
+        }),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Color.Black,
             unfocusedTextColor = Color.Black,
