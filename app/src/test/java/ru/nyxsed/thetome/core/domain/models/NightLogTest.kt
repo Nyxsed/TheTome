@@ -52,6 +52,26 @@ class NightLogTest {
     }
 
     @Test
+    fun `a death marked after the next hint can be assigned to its night action`() {
+        val dead = Player(id = 1, name = "Boris", role = RoleProvider.Imp, isAlive = false, deathDay = 1, deathPhase = GamePhase.SECOND_NIGHT)
+        val all = players.map { if (it.id == 1) dead else it }
+        var state = GameState(players = all, currentPhase = GamePhase.SECOND_NIGHT, currentDay = 1)
+        state = NightLog.recordWake(state, RoleProvider.Imp)
+        state = NightLog.recordWake(state, RoleProvider.Empath)
+        state = NightLog.recordDeath(state, null, 1)
+
+        val assigned = NightLog.assignDeath(state, 1, RoleProvider.Imp)
+
+        assertEquals(40, assigned.players!!.first { it.id == 1 }.deathPriority)
+        assertEquals(listOf(1), assigned.nightActions.single { it.role?.roleName == RoleProvider.Imp.roleName }.deaths)
+        assertTrue(assigned.nightActions.none { it.role == null })
+
+        val cleared = NightLog.assignDeath(assigned, 1, null)
+        assertTrue(cleared.players!!.first { it.id == 1 }.deathPriority == null)
+        assertTrue(cleared.nightActions.all { it.deaths.isEmpty() })
+    }
+
+    @Test
     fun `night actions can be read by night`() {
         var state = GameState(players = players, currentPhase = GamePhase.FIRST_NIGHT, currentDay = 0)
         state = NightLog.recordWake(state, RoleProvider.Empath)

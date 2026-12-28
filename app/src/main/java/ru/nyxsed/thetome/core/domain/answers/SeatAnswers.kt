@@ -4,12 +4,10 @@ import ru.nyxsed.thetome.core.data.RoleProvider
 import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.Player
-import ru.nyxsed.thetome.core.domain.models.PlayerAlignment
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.RoleType
 import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
 import ru.nyxsed.thetome.core.domain.models.isNight
-import ru.nyxsed.thetome.core.domain.online.DealRules
 
 /** Why a computed answer may differ from what the Storyteller should say. */
 enum class AnswerCaveat {
@@ -40,8 +38,6 @@ data class SeatAnswer(
  * Only a hint: the Storyteller decides what the player is told.
  */
 object SeatAnswers {
-
-    private val recluse = RoleProvider.Recluse.roleName
 
     fun forCurrentAction(game: GameState): SeatAnswer? {
         val role = game.currentAction?.role ?: return null
@@ -212,27 +208,6 @@ object SeatAnswers {
     private fun neighboursOf(index: Int, size: Int): List<Int> {
         if (size < 2) return emptyList()
         return listOf((index - 1 + size) % size, (index + 1) % size).distinct()
-    }
-
-    private fun Player.actualRole(): Role? = DealRules.hiddenRole(this) ?: role
-
-    private fun Player.isRecluse(): Boolean = actualRole()?.roleName == recluse
-
-    /** A Recluse that is actually good can register as evil and affect the answer. */
-    private fun Player.isGoodRecluse(): Boolean = isRecluse() && evilOrNull() != true
-
-    /** Null when the seat is an unnamed Traveller side; treat as good while warning. */
-    private fun Player.evilOrNull(): Boolean? {
-        val actual = actualRole() ?: return false
-        // The Spy always counts as good for information abilities.
-        if (actual.roleName == RoleProvider.Spy.roleName) return false
-        // An alignment chosen by hand (Traveller or a changed alignment) overrides the printed role.
-        alignment?.let { return it == PlayerAlignment.EVIL }
-        return when (actual.type) {
-            RoleType.DEMON, RoleType.MINION -> true
-            RoleType.TOWNSFOLK, RoleType.OUTSIDER, RoleType.FABLED -> false
-            RoleType.TRAVELLER -> null
-        }
     }
 
     private fun Player.isEvilForCount(): Boolean = evilOrNull() ?: false

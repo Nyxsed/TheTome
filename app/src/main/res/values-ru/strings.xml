@@ -1019,6 +1019,7 @@
     <!-- Traveller alignment and seating answers -->
     <string name="undo_alignment">сторона</string>
     <string name="undo_red_herring">красная селёдка</string>
+    <string name="undo_night_death">ночное действие</string>
     <string name="text_alignment">Сторона</string>
     <string name="alignment_by_role">По роли</string>
     <string name="alignment_not_chosen">Не выбрана</string>
@@ -1051,4 +1052,11 @@
     <string name="night_log_woke">Проснулся</string>
     <string name="night_log_chose">Выбрал: %1$s</string>
     <string name="night_log_deaths">Умерли: %1$s</string>
+    <string name="night_log_result">Результат: %1$s</string>
+
+    <!-- Chambermaid and Seamstress -->
+    <string name="chambermaid_chip">Горничная: выбрать 2</string>
+    <string name="chambermaid_pick_two">Выберите двух живых игроков</string>
+    <string name="seamstress_chip">Швея: выбрать 2</string>
+    <string name="text_assign_night_death">Ночное действие</string>
 </resources>

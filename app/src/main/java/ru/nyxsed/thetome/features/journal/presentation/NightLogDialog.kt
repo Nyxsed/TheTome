@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.domain.models.GamePhase
 import ru.nyxsed.thetome.core.domain.models.NightAction
+import ru.nyxsed.thetome.core.domain.models.NightYesNo
 import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.ui.theme.DarkPurple
 
@@ -124,6 +125,25 @@ private fun NightActionRow(action: NightAction, players: List<Player>) {
                     text = stringResource(R.string.night_log_deaths, deathNames.joinToString()),
                     fontSize = 13.sp,
                     color = Color(0xFF8C1C13),
+                )
+            }
+            action.yesNoResult?.let { result ->
+                val text = when (result) {
+                    NightYesNo.YES -> stringResource(R.string.answer_yes)
+                    NightYesNo.NO -> stringResource(R.string.answer_no)
+                    NightYesNo.UNCERTAIN -> stringResource(R.string.answer_yes_or_no)
+                }
+                Text(
+                    text = stringResource(R.string.night_log_result, text),
+                    fontSize = 13.sp,
+                    color = DarkPurple,
+                )
+            }
+            action.countResult?.let { count ->
+                Text(
+                    text = stringResource(R.string.night_log_result, count.toString()),
+                    fontSize = 13.sp,
+                    color = DarkPurple,
                 )
             }
         }

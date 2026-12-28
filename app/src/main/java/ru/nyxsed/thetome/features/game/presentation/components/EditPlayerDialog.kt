@@ -22,6 +22,7 @@ import ru.nyxsed.thetome.core.domain.models.Player
 import ru.nyxsed.thetome.core.domain.models.PlayerAlignment
 import ru.nyxsed.thetome.core.domain.models.Role
 import ru.nyxsed.thetome.core.domain.models.RoleType
+import ru.nyxsed.thetome.core.domain.models.isNight
 import ru.nyxsed.thetome.core.presentation.components.CircleItem
 
 @Composable
@@ -37,6 +38,7 @@ fun EditPlayerDialog(
     onShowCardClicked: (Role) -> Unit,
     onChooseTokenClicked: (Player) -> Unit,
     onDeletePlayerClicked: (Player) -> Unit,
+    onAssignNightDeath: (Player) -> Unit,
 ) {
     var newName by remember { mutableStateOf(player.name ?: "") }
 
@@ -148,6 +150,16 @@ fun EditPlayerDialog(
                             onClick = { onChangeGhostVote(player) }
                         ) {
                             Text(ghostVoteLabel)
+                        }
+                        if (player.deathPhase?.isNight == true) {
+                            Spacer(Modifier.height(8.dp))
+                            Button(
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                                onClick = { onAssignNightDeath(player) }
+                            ) {
+                                Text(stringResource(R.string.text_assign_night_death))
+                            }
                         }
                     }
 

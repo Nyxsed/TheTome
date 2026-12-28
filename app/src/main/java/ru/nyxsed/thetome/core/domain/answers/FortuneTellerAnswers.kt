@@ -5,7 +5,6 @@ import ru.nyxsed.thetome.core.data.RoleProvider
 import ru.nyxsed.thetome.core.domain.models.GameState
 import ru.nyxsed.thetome.core.domain.models.RoleType
 import ru.nyxsed.thetome.core.domain.models.impairedPlayerIds
-import ru.nyxsed.thetome.core.domain.online.DealRules
 
 enum class FortuneTellerResult {
     YES,
@@ -35,7 +34,7 @@ object FortuneTellerAnswers {
         val impaired = game.impairedPlayerIds()
         if (holders.any { it.id in impaired }) caveats += AnswerCaveat.HOLDER_IMPAIRED
 
-        val actualRoles = chosen.map { player -> DealRules.hiddenRole(player) ?: player.role }
+        val actualRoles = chosen.map { player -> player.actualRole() }
         // The red herring is a good player marked with the token; it registers as a Demon.
         val hasRedHerring = chosen.any { player ->
             player.tokens.any { it.nameResId == R.string.token_red_herring }

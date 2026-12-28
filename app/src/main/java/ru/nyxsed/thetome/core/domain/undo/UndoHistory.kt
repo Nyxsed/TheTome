@@ -23,6 +23,7 @@ enum class UndoAction {
     ROLE,
     ALIGNMENT,
     RED_HERRING,
+    NIGHT_DEATH,
     ADD_TOKEN,
     DELETE_TOKEN,
     ADD_PLAYER,

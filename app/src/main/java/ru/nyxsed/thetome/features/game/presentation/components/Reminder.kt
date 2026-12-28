@@ -43,8 +43,8 @@ fun Reminder(
     actions: List<Action>,
     currentPhase: GamePhase?,
     answer: SeatAnswer? = null,
-    fortuneTellerActive: Boolean = false,
-    onFortuneTellerClick: (() -> Unit)? = null,
+    choiceChipRes: Int? = null,
+    onChoiceClick: (() -> Unit)? = null,
     onBeforeClicked: () -> Unit,
     onAfterClicked: () -> Unit,
 ) {
@@ -138,7 +138,7 @@ fun Reminder(
                 ) {
 
                     AnimatedContent(
-                        targetState = Triple(action, answer, fortuneTellerActive),
+                        targetState = Triple(action, answer, choiceChipRes),
                         transitionSpec = {
                             val slideIn = when (direction) {
                                 SlideDirection.LEFT -> slideInHorizontally { -it }
@@ -159,7 +159,7 @@ fun Reminder(
                                 )
                         },
                         label = "action_transition"
-                    ) { (animatedAction, animatedAnswer, animatedFortuneTeller) ->
+                    ) { (animatedAction, animatedAnswer, animatedChoiceChipRes) ->
 
                         Column(
                             modifier = Modifier.wrapContentHeight(),
@@ -227,13 +227,13 @@ fun Reminder(
                                             onClick = { showAnswer = true },
                                         )
                                     }
-                                    if (animatedFortuneTeller && onFortuneTellerClick != null) {
+                                    if (animatedChoiceChipRes != null && onChoiceClick != null) {
                                         Spacer(Modifier.height(8.dp))
                                         HintChip(
-                                            text = stringResource(R.string.fortune_teller_chip),
+                                            text = stringResource(animatedChoiceChipRes),
                                             isNight = currentPhase.isNight,
                                             warning = false,
-                                            onClick = onFortuneTellerClick,
+                                            onClick = onChoiceClick,
                                         )
                                     }
                                 }

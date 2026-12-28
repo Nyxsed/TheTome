@@ -104,8 +104,9 @@ fun GameScreen(
         onEditGame = onEditGameClicked,
         showStoryteller = showStoryteller,
         showSeatingHints = showSeatingHints,
-        onFortuneTellerChoice = { viewModel.setFortuneTellerChoice(it) },
+        onRoleChoice = { role, ids -> viewModel.setNightChoice(role, ids) },
         onRedHerringChange = { viewModel.setRedHerring(it) },
+        onAssignNightDeath = { player, role -> viewModel.assignNightDeath(player, role) },
         onLobby = onLobbyClicked,
         onRoles = onRolesClicked,
         onJournal = onJournalClicked,
@@ -156,8 +157,9 @@ fun GameContent(
     onEditGame: () -> Unit,
     showStoryteller: Boolean,
     showSeatingHints: Boolean,
-    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRoleChoice: (Role, List<Int>) -> Unit,
     onRedHerringChange: (Player?) -> Unit,
+    onAssignNightDeath: (Player, Role?) -> Unit,
     onLobby: () -> Unit,
     onRoles: () -> Unit,
     onJournal: () -> Unit,
@@ -203,7 +205,7 @@ fun GameContent(
             dialogState = dialogState,
             showStoryteller = showStoryteller,
             showSeatingHints = showSeatingHints,
-            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRoleChoice = onRoleChoice,
             onRedHerringChange = onRedHerringChange,
             onCard = onCard,
             onLobby = onLobby,
@@ -230,7 +232,7 @@ fun GameContent(
             dialogState = dialogState,
             showStoryteller = showStoryteller,
             showSeatingHints = showSeatingHints,
-            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRoleChoice = onRoleChoice,
             onRedHerringChange = onRedHerringChange,
             onCard = onCard,
             onLobby = onLobby,
@@ -263,7 +265,8 @@ fun GameContent(
         onChangeRole = onChangeRole,
         onAddToken = onAddToken,
         onDeletePlayer = onDeletePlayer,
-        onAddPlayer = onAddPlayer
+        onAddPlayer = onAddPlayer,
+        onAssignNightDeath = onAssignNightDeath,
     )
 }
 
@@ -279,6 +282,7 @@ class DialogState {
     var targetEditPlayer by mutableStateOf<Player?>(null)
     var targetFabledPlayer by mutableStateOf<Player?>(null)
     var targetTokenPlayer by mutableStateOf<Player?>(null)
+    var targetNightDeathPlayer by mutableStateOf<Player?>(null)
 }
 
 @Composable
@@ -297,7 +301,7 @@ private fun LandscapeLayout(
     dialogState: DialogState,
     showStoryteller: Boolean,
     showSeatingHints: Boolean,
-    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRoleChoice: (Role, List<Int>) -> Unit,
     onRedHerringChange: (Player?) -> Unit,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
@@ -343,7 +347,7 @@ private fun LandscapeLayout(
                 voting = voting,
                 votingActions = votingActions,
                 showSeatingHints = showSeatingHints,
-                onFortuneTellerChoice = onFortuneTellerChoice,
+                onRoleChoice = onRoleChoice,
                 onRedHerringChange = onRedHerringChange,
                 onMoveToPreviousAction = onMoveToPreviousAction,
                 onMoveToNextAction = onMoveToNextAction,
@@ -362,7 +366,7 @@ private fun PortraitLayout(
     dialogState: DialogState,
     showStoryteller: Boolean,
     showSeatingHints: Boolean,
-    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRoleChoice: (Role, List<Int>) -> Unit,
     onRedHerringChange: (Player?) -> Unit,
     onCard: (Int, List<Role?>?) -> Unit,
     onLobby: () -> Unit,
@@ -402,7 +406,7 @@ private fun PortraitLayout(
             voting = voting,
             votingActions = votingActions,
             showSeatingHints = showSeatingHints,
-            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRoleChoice = onRoleChoice,
             onRedHerringChange = onRedHerringChange,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = onMoveToNextAction,
@@ -602,7 +606,7 @@ private fun BottomSection(
     voting: VotingDraft?,
     votingActions: VotingActions,
     showSeatingHints: Boolean,
-    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRoleChoice: (Role, List<Int>) -> Unit,
     onRedHerringChange: (Player?) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -622,7 +626,7 @@ private fun BottomSection(
             modifier = Modifier.weight(1f),
             state = state,
             showSeatingHints = showSeatingHints,
-            onFortuneTellerChoice = onFortuneTellerChoice,
+            onRoleChoice = onRoleChoice,
             onRedHerringChange = onRedHerringChange,
             onMoveToPreviousAction = onMoveToPreviousAction,
             onMoveToNextAction = {
@@ -655,7 +659,7 @@ private fun ReminderSection(
     modifier: Modifier,
     state: GameState,
     showSeatingHints: Boolean,
-    onFortuneTellerChoice: (List<Int>) -> Unit,
+    onRoleChoice: (Role, List<Int>) -> Unit,
     onRedHerringChange: (Player?) -> Unit,
     onMoveToPreviousAction: () -> Unit,
     onMoveToNextAction: () -> Unit,
@@ -663,9 +667,18 @@ private fun ReminderSection(
     val answer = remember(state, showSeatingHints) {
         if (showSeatingHints) SeatAnswers.forCurrentAction(state) else null
     }
-    val fortuneTellerActive = showSeatingHints &&
-        state.currentAction?.role?.roleName == RoleProvider.FortuneTeller.roleName
-    var showFortuneTeller by remember { mutableStateOf(false) }
+    val activeRole = state.currentAction?.role
+    val choiceChipRes = if (!showSeatingHints) {
+        null
+    } else {
+        when (activeRole?.roleName) {
+            RoleProvider.FortuneTeller.roleName -> R.string.fortune_teller_chip
+            RoleProvider.Chambermaid.roleName -> R.string.chambermaid_chip
+            RoleProvider.Seamstress.roleName -> R.string.seamstress_chip
+            else -> null
+        }
+    }
+    var showChoice by remember { mutableStateOf(false) }
 
     Reminder(
         modifier = modifier,
@@ -673,19 +686,33 @@ private fun ReminderSection(
         actions = state.actions,
         currentPhase = state.currentPhase,
         answer = answer,
-        fortuneTellerActive = fortuneTellerActive,
-        onFortuneTellerClick = { showFortuneTeller = true },
+        choiceChipRes = choiceChipRes,
+        onChoiceClick = { showChoice = true },
         onBeforeClicked = onMoveToPreviousAction,
         onAfterClicked = onMoveToNextAction,
     )
 
-    if (showFortuneTeller && fortuneTellerActive) {
-        FortuneTellerDialog(
-            game = state,
-            onChoiceChanged = onFortuneTellerChoice,
-            onRedHerringChanged = onRedHerringChange,
-            onDismiss = { showFortuneTeller = false },
-        )
+    if (showChoice && choiceChipRes != null && activeRole != null) {
+        val close = { showChoice = false }
+        val onChoice: (List<Int>) -> Unit = { ids -> onRoleChoice(activeRole, ids) }
+        when (activeRole.roleName) {
+            RoleProvider.FortuneTeller.roleName -> FortuneTellerDialog(
+                game = state,
+                onChoiceChanged = onChoice,
+                onRedHerringChanged = onRedHerringChange,
+                onDismiss = close,
+            )
+            RoleProvider.Chambermaid.roleName -> ChambermaidDialog(
+                game = state,
+                onChoiceChanged = onChoice,
+                onDismiss = close,
+            )
+            RoleProvider.Seamstress.roleName -> SeamstressDialog(
+                game = state,
+                onChoiceChanged = onChoice,
+                onDismiss = close,
+            )
+        }
     }
 }
 
@@ -705,6 +732,7 @@ private fun DialogsHandler(
     onAddToken: (Player, Token) -> Unit,
     onDeletePlayer: (Player) -> Unit,
     onAddPlayer: () -> Unit,
+    onAssignNightDeath: (Player, Role?) -> Unit,
 ) {
     val context = LocalContext.current
     val takenRoles = state.players?.mapNotNull { it.role } ?: emptyList()
@@ -762,7 +790,38 @@ private fun DialogsHandler(
                 dialogState.targetTokenPlayer = it
                 dialogState.targetEditPlayer = null
             },
-            onDeletePlayerClicked = { dialogState.targetDeletePlayer = it }
+            onDeletePlayerClicked = { dialogState.targetDeletePlayer = it },
+            onAssignNightDeath = { player ->
+                dialogState.targetEditPlayer = null
+                dialogState.targetNightDeathPlayer = player
+            },
+        )
+    }
+
+    dialogState.targetNightDeathPlayer?.let { player ->
+        val phase = player.deathPhase ?: GamePhase.DAY
+        val nightRoles = (
+            state.chosenRoles.orEmpty() +
+                state.players.orEmpty().mapNotNull { it.role } +
+                listOfNotNull(state.fabled?.role)
+            )
+            .distinctBy { it.roleName }
+            .filter { role ->
+                val wakes = if (phase == GamePhase.FIRST_NIGHT) {
+                    role.firstNightPriority != 999 || role.firstNightActionId != 0
+                } else {
+                    role.otherNightPriority != 999 || role.secondNightActionId != 0
+                }
+                wakes
+            }
+            .sortedBy { it.priorityFor(phase) }
+        RolePickerDialog(
+            availableRoles = nightRoles,
+            onSelectRole = { role ->
+                onAssignNightDeath(player, role)
+                dialogState.targetNightDeathPlayer = null
+            },
+            onDismiss = { dialogState.targetNightDeathPlayer = null },
         )
     }
 

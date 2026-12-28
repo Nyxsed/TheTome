@@ -1035,6 +1035,7 @@
     <!-- Traveller alignment and seating answers -->
     <string name="undo_alignment">alignment</string>
     <string name="undo_red_herring">red herring</string>
+    <string name="undo_night_death">night action</string>
     <string name="text_alignment">Alignment</string>
     <string name="alignment_by_role">As role</string>
     <string name="alignment_not_chosen">Not set</string>
@@ -1067,4 +1068,11 @@
     <string name="night_log_woke">Woke</string>
     <string name="night_log_chose">Chose: %1$s</string>
     <string name="night_log_deaths">Died: %1$s</string>
+    <string name="night_log_result">Result: %1$s</string>
+
+    <!-- Chambermaid and Seamstress -->
+    <string name="chambermaid_chip">Chambermaid: pick 2</string>
+    <string name="chambermaid_pick_two">Pick two alive players</string>
+    <string name="seamstress_chip">Seamstress: pick 2</string>
+    <string name="text_assign_night_death">Night action</string>
 </resources>

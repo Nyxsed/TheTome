@@ -19,6 +19,10 @@ import kotlinx.coroutines.launch
 import ru.nyxsed.thetome.R
 import ru.nyxsed.thetome.core.data.RoleProvider
 import ru.nyxsed.thetome.core.data.TokenProvider
+import ru.nyxsed.thetome.core.domain.answers.ChambermaidAnswers
+import ru.nyxsed.thetome.core.domain.answers.FortuneTellerAnswers
+import ru.nyxsed.thetome.core.domain.answers.FortuneTellerResult
+import ru.nyxsed.thetome.core.domain.answers.SeamstressAnswers
 import ru.nyxsed.thetome.core.domain.gameend.GameEndReminder
 import ru.nyxsed.thetome.core.domain.gameend.GameEndRules
 import ru.nyxsed.thetome.core.domain.models.*
@@ -272,15 +276,57 @@ class GameViewModel @Inject constructor(
                     else -> current
                 }
             }
-            currentState.copy(players = updatedPlayers)
+            val updated = currentState.copy(players = updatedPlayers)
+            val fortuneTellerChoice = updated.nightActions.lastOrNull {
+                it.day == updated.currentDay &&
+                    it.phase == updated.currentPhase &&
+                    it.role?.roleName == RoleProvider.FortuneTeller.roleName &&
+                    it.chosenPlayerIds.size == 2
+            }
+            if (fortuneTellerChoice != null) {
+                updated.applyNightChoice(RoleProvider.FortuneTeller, fortuneTellerChoice.chosenPlayerIds)
+            } else {
+                updated
+            }
         }
     }
 
-    fun setFortuneTellerChoice(playerIds: List<Int>) {
-        if (_state.value.currentAction?.role?.roleName != RoleProvider.FortuneTeller.roleName) return
-        val role = RoleProvider.FortuneTeller
-        _state.update { NightLog.recordChoice(it, role, playerIds) }
-        persist { NightLog.recordChoice(it, role, playerIds) }
+    /** Marks a death with the night action that caused it (or clears the mark). */
+    fun assignNightDeath(player: Player, role: Role?) {
+        change(UndoAction.NIGHT_DEATH, player) { NightLog.assignDeath(it, player.id, role) }
+    }
+
+    fun setNightChoice(role: Role, playerIds: List<Int>) {
+        if (_state.value.currentAction?.role?.roleName != role.roleName) return
+        _state.update { it.applyNightChoice(role, playerIds) }
+        persist { it.applyNightChoice(role, playerIds) }
+    }
+
+    private fun GameState.applyNightChoice(role: Role, playerIds: List<Int>): GameState {
+        val ids = playerIds.distinct()
+        val yesNo = when (role.roleName) {
+            RoleProvider.FortuneTeller.roleName -> FortuneTellerAnswers.read(this, ids)?.result?.let { result ->
+                when (result) {
+                    FortuneTellerResult.YES -> NightYesNo.YES
+                    FortuneTellerResult.NO -> NightYesNo.NO
+                    FortuneTellerResult.UNCERTAIN -> NightYesNo.UNCERTAIN
+                }
+            }
+            RoleProvider.Seamstress.roleName -> SeamstressAnswers.read(this, ids)?.let { answer ->
+                when (answer.sameAlignment) {
+                    true -> NightYesNo.YES
+                    false -> NightYesNo.NO
+                    null -> NightYesNo.UNCERTAIN
+                }
+            }
+            else -> null
+        }
+        val count = if (role.roleName == RoleProvider.Chambermaid.roleName) {
+            ChambermaidAnswers.read(this, ids)?.count
+        } else {
+            null
+        }
+        return NightLog.recordChoice(this, role, ids, countResult = count, yesNoResult = yesNo)
     }
 
     fun editNotes(notes: String) {
