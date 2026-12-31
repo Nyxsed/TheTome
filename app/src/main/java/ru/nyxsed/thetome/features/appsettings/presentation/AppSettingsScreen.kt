@@ -1,6 +1,7 @@
 package ru.nyxsed.thetome.features.appsettings.presentation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -48,6 +49,7 @@ fun AppSettingsScreen(
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
     val dayTimerMinutes by viewModel.dayTimerMinutes.collectAsState()
     val serverUrl by viewModel.serverUrl.collectAsState()
+    val serverStatus by viewModel.serverStatus.collectAsState()
 
     val close = {
         viewModel.commitServerUrl()
@@ -105,9 +107,12 @@ fun AppSettingsScreen(
                 SectionTitle(R.string.text_online_game)
                 ServerAddressField(
                     serverUrl = serverUrl,
+                    serverStatus = serverStatus,
                     allowHttp = BuildConfig.DEBUG,
                     onServerUrlChanged = viewModel::changeServerUrl,
                     onCommit = viewModel::commitServerUrl,
+                    onSave = viewModel::saveServer,
+                    onCheck = viewModel::checkServer,
                 )
             }
 
@@ -219,45 +224,98 @@ private fun StepperButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 @Composable
 private fun ServerAddressField(
     serverUrl: String,
+    serverStatus: ServerStatus,
     allowHttp: Boolean,
     onServerUrlChanged: (String) -> Unit,
     onCommit: () -> Unit,
+    onSave: () -> Unit,
+    onCheck: () -> Unit,
 ) {
     val invalid = ServerAddress.normalize(serverUrl, allowHttp = allowHttp) == null
     var hadFocus by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
-    OutlinedTextField(
-        modifier = Modifier
-            .fillMaxWidth()
-            .onFocusChanged { state ->
-                if (hadFocus && !state.isFocused) onCommit()
-                hadFocus = state.isFocused
+    val checking = serverStatus == ServerStatus.Checking
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { state ->
+                    if (hadFocus && !state.isFocused) onCommit()
+                    hadFocus = state.isFocused
+                },
+            value = serverUrl,
+            onValueChange = onServerUrlChanged,
+            label = { Text(stringResource(R.string.text_server_address)) },
+            supportingText = if (invalid) {
+                { Text(stringResource(R.string.text_server_address_invalid)) }
+            } else {
+                null
             },
-        value = serverUrl,
-        onValueChange = onServerUrlChanged,
-        label = { Text(stringResource(R.string.text_server_address)) },
-        supportingText = if (invalid) {
-            { Text(stringResource(R.string.text_server_address_invalid)) }
-        } else {
-            null
-        },
-        isError = invalid && serverUrl.isNotBlank(),
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = {
-            focusManager.clearFocus()
-            onCommit()
-        }),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.Black,
-            unfocusedTextColor = Color.Black,
-            focusedLabelColor = DarkPurple,
-            unfocusedLabelColor = DarkPurple,
-            focusedBorderColor = DarkPurple,
-            unfocusedBorderColor = DarkPurple.copy(alpha = 0.5f),
-            cursorColor = DarkPurple,
+            isError = invalid && serverUrl.isNotBlank(),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = {
+                focusManager.clearFocus()
+                onCommit()
+            }),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
+                focusedLabelColor = DarkPurple,
+                unfocusedLabelColor = DarkPurple,
+                focusedBorderColor = DarkPurple,
+                unfocusedBorderColor = DarkPurple.copy(alpha = 0.5f),
+                cursorColor = DarkPurple,
+            )
         )
-    )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                onClick = onSave,
+                enabled = !invalid && !checking,
+                border = BorderStroke(1.5.dp, DarkPurple),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple),
+            ) {
+                Text(stringResource(R.string.text_server_save))
+            }
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                onClick = onCheck,
+                enabled = !invalid && !checking,
+                border = BorderStroke(1.5.dp, DarkPurple),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkPurple),
+            ) {
+                if (checking) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = DarkPurple,
+                    )
+                } else {
+                    Text(stringResource(R.string.text_server_check))
+                }
+            }
+        }
+        val statusText = when (serverStatus) {
+            ServerStatus.Idle -> null
+            ServerStatus.Checking -> R.string.text_server_checking
+            ServerStatus.Reachable -> R.string.text_server_ok
+            ServerStatus.Saved -> R.string.text_server_saved
+            is ServerStatus.Failed -> serverStatus.message
+        }
+        statusText?.let { message ->
+            val ok = serverStatus == ServerStatus.Reachable || serverStatus == ServerStatus.Saved
+            Text(
+                text = stringResource(message),
+                fontSize = 14.sp,
+                color = when {
+                    ok -> Color(0xFF2E7D32)
+                    serverStatus == ServerStatus.Checking -> DarkPurple
+                    else -> Color(0xFF8C1C13)
+                },
+            )
+        }
+    }
 }
 
 /** A reference entry: the whole row is a button so it is easy to hit. */

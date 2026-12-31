@@ -98,6 +98,8 @@ private class FakeServer : OnlineRoomRepository {
         return OnlineRoom(serverUrl, "NEW22", "h_new", "$serverUrl/r/NEW22")
     }
 
+    override suspend fun checkConnection(serverUrl: String) = command("check")
+
     override suspend fun removePlayer(room: OnlineRoom, playerId: String) = command("remove $playerId")
     override suspend fun setSeating(room: OnlineRoom, playerIds: List<String>) = command("seating $playerIds")
     override suspend fun closeRoom(room: OnlineRoom) = command("close")
@@ -392,6 +394,24 @@ class OnlineSessionTest {
         games.updateGameState { it.copy(isOnline = false) }
 
         until { session.state.value.connection == ConnectionState.IDLE }
+    }
+
+    @Test
+    fun `a room of an old server is forgotten and not connected`() = run {
+        connect("a")
+        session.publish(mapOf("a" to chef), "ru")
+        delivered()
+        val connectionsBefore = server.connections.get()
+
+        settings.saveServerUrl("http://other")
+
+        settings.room.first { it == null }
+        until { session.state.value.room == null }
+        until { session.state.value.connection == ConnectionState.IDLE }
+        assertEquals(RoundOutbox(), settings.outbox.value)
+        assertTrue(games.game.value!!.players!!.all { it.remotePlayerId == null })
+        settle()
+        assertEquals(connectionsBefore, server.connections.get())
     }
 
     @Test

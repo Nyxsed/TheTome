@@ -49,6 +49,12 @@ class OkHttpOnlineRoomRepository(
         return OnlineRoom(serverUrl, created.roomCode, created.hostToken, created.joinUrl)
     }
 
+    override suspend fun checkConnection(serverUrl: String) {
+        val url = "$serverUrl/health".toHttpUrlOrNull() ?: throw OnlineException(null)
+        val health = decode<HealthResponse>(execute(Request.Builder().url(url).get()))
+        if (health.status != "ok") throw OnlineException(null)
+    }
+
     override suspend fun removePlayer(room: OnlineRoom, playerId: String) {
         execute(hostRequest(room, "/players/$playerId").delete())
     }

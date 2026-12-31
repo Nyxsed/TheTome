@@ -828,6 +828,11 @@
     <string name="text_mode_online">Онлайн</string>
     <string name="text_server_address">Адрес сервера</string>
     <string name="text_server_address_invalid">Введите адрес вида https://example.com</string>
+    <string name="text_server_save">Сохранить</string>
+    <string name="text_server_check">Проверить соединение</string>
+    <string name="text_server_checking">Проверяем соединение…</string>
+    <string name="text_server_ok">Сервер доступен</string>
+    <string name="text_server_saved">Адрес сохранён</string>
     <string name="text_to_lobby">В лобби</string>
     <string name="text_lobby_title">Комната</string>
     <string name="text_lobby_creating">Создаём комнату…</string>
@@ -1018,7 +1023,7 @@
 
     <!-- Traveller alignment and seating answers -->
     <string name="undo_alignment">сторона</string>
-    <string name="undo_red_herring">красная селёдка</string>
+    <string name="undo_red_herring">ложный след</string>
     <string name="undo_night_death">ночное действие</string>
     <string name="text_alignment">Сторона</string>
     <string name="alignment_by_role">По роли</string>
@@ -1040,7 +1045,7 @@
     <!-- Fortune Teller -->
     <string name="fortune_teller_chip">Гадалка: выбрать 2</string>
     <string name="fortune_teller_pick_two">Выберите двух игроков</string>
-    <string name="fortune_teller_red_herring">Красная селёдка</string>
+    <string name="fortune_teller_red_herring">Ложный след</string>
     <string name="fortune_teller_pick_two_result">Выберите двух игроков, чтобы увидеть ответ</string>
     <string name="answer_yes">Да</string>
     <string name="answer_no">Нет</string>

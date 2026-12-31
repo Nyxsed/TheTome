@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -106,10 +107,6 @@ fun CircleItem(
 
     Box(
         modifier = modifier
-            .then(gestureModifier)
-            .semantics(mergeDescendants = true) {
-                if (description.isNotEmpty()) contentDescription = description
-            }
             .size(size)
             .drawBehind {
                 drawCircle(
@@ -121,6 +118,12 @@ fun CircleItem(
                     radius = animatedShadowRadius,
                 )
 
+            }
+            // keep the click ripple inside the round icon instead of a square
+            .clip(CircleShape)
+            .then(gestureModifier)
+            .semantics(mergeDescendants = true) {
+                if (description.isNotEmpty()) contentDescription = description
             },
         contentAlignment = Alignment.Center
     ) {

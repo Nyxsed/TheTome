@@ -12,7 +12,7 @@ enum class LobbyConnection { CONNECTING, CONNECTED, OFFLINE }
 
 sealed interface LobbyPhase {
     data object Creating : LobbyPhase
-    data class CreateFailed(@StringRes val message: Int) : LobbyPhase
+    data class CreateFailed(@StringRes val message: Int, val serverUrl: String) : LobbyPhase
     data object Open : LobbyPhase
 
     /** The connection can't be restored without the host's decision. */

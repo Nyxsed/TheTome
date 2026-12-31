@@ -10,6 +10,10 @@ import ru.nyxsed.thetome.core.domain.models.online.ScriptCard
 /** The server of the online mode. Commands throw OnlineException when they fail. */
 interface OnlineRoomRepository {
     suspend fun createRoom(serverUrl: String): OnlineRoom
+
+    /** Checks that the server answers at [serverUrl]. Throws OnlineException otherwise. */
+    suspend fun checkConnection(serverUrl: String)
+
     suspend fun removePlayer(room: OnlineRoom, playerId: String)
     suspend fun setSeating(room: OnlineRoom, playerIds: List<String>)
     suspend fun closeRoom(room: OnlineRoom)

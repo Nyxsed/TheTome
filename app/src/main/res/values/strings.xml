@@ -844,6 +844,11 @@
     <string name="text_mode_online">Online</string>
     <string name="text_server_address">Server address</string>
     <string name="text_server_address_invalid">Enter an address like https://example.com</string>
+    <string name="text_server_save">Save</string>
+    <string name="text_server_check">Check connection</string>
+    <string name="text_server_checking">Checking the connection…</string>
+    <string name="text_server_ok">Server is reachable</string>
+    <string name="text_server_saved">Address saved</string>
     <string name="text_to_lobby">To the lobby</string>
     <string name="text_lobby_title">Room</string>
     <string name="text_lobby_creating">Creating a room…</string>

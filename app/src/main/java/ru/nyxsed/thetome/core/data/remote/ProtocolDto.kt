@@ -17,6 +17,9 @@ data class VersionedRequest(val protocolVersion: Int = PROTOCOL_VERSION)
 data class CreateRoomResponse(val roomCode: String, val hostToken: String, val joinUrl: String)
 
 @Serializable
+data class HealthResponse(val status: String)
+
+@Serializable
 data class SeatingRequest(val playerIds: List<String>, val protocolVersion: Int = PROTOCOL_VERSION)
 
 @Serializable

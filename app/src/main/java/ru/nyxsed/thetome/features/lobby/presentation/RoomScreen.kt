@@ -359,7 +359,7 @@ private fun Invitation(state: LobbyState, qrSize: Int, onCreateRoom: () -> Unit,
 
             is LobbyPhase.CreateFailed -> LobbyNotice(
                 title = stringResource(R.string.text_lobby_create_failed),
-                text = stringResource(phase.message) + "\n" + state.room?.serverUrl.orEmpty(),
+                text = stringResource(phase.message) + "\n" + phase.serverUrl,
                 button = stringResource(R.string.text_lobby_retry),
                 onClick = onCreateRoom,
             )

@@ -89,6 +89,20 @@ class OkHttpOnlineRoomRepositoryTest {
     }
 
     @Test
+    fun `checking the connection reads health and accepts only ok`() = run {
+        answer(200, """{"status":"ok"}""")
+
+        repository.checkConnection(url)
+
+        assertEquals("GET /health HTTP/1.1", server.takeRequest().requestLine)
+
+        answer(200, """{"status":"down"}""")
+        val bad = runCatching { repository.checkConnection(url) }.exceptionOrNull()
+        assertTrue(bad is OnlineException)
+        assertEquals(null, (bad as OnlineException).code)
+    }
+
+    @Test
     fun `host commands carry the token in a header only`() = run {
         repeat(3) { answer(204) }
 

@@ -77,6 +77,7 @@ class OnlineSession(
     private var retryJob: Job? = null
 
     private val delivering = Mutex()
+    private val roomChanges = Mutex()
 
     init {
         scope.launch { runConnection() }
@@ -84,12 +85,15 @@ class OnlineSession(
         scope.launch { keepScriptSent() }
         scope.launch { settings.outbox.collect { outbox -> _state.update { it.copy(outbox = outbox) } } }
         scope.launch { runDelivery() }
+        scope.launch { abandonRoomOnAnotherServer() }
     }
 
     private suspend fun runConnection() {
         val isOnlineGame = games.loadGameState().map { it?.isOnline == true }.distinctUntilChanged()
-        combine(settings.room, isOnlineGame, closing, attempt) { room, online, isClosing, number ->
-            Triple(room.takeIf { online && !isClosing }, room, number)
+        combine(settings.room, settings.serverUrl, isOnlineGame, closing, attempt) { room, serverUrl, online, isClosing, number ->
+            // a room made on another server is of no use here
+            val current = room?.takeIf { it.serverUrl == serverUrl }
+            Triple(current.takeIf { online && !isClosing }, current, number)
         }
             .distinctUntilChanged()
             .collectLatest { (target, room, _) ->
@@ -239,7 +243,7 @@ class OnlineSession(
     // ---- commands of the host ----
 
     /** Makes a new room. Players of the old one have to scan the new code. */
-    suspend fun createRoom(serverUrl: String) {
+    suspend fun createRoom(serverUrl: String) = roomChanges.withLock {
         val oldRoom = settings.room.first()
         val room = rooms.createRoom(serverUrl)
         // ids of an earlier room mean nothing in this one
@@ -255,6 +259,24 @@ class OnlineSession(
     /** After another device took the room over. */
     fun reconnect() {
         attempt.update { it + 1 }
+    }
+
+    /** Forgets a room of a server the app no longer uses. */
+    private suspend fun abandonRoomOnAnotherServer() {
+        combine(settings.room, settings.serverUrl) { room, serverUrl -> room to serverUrl }
+            .collect { (room, serverUrl) ->
+                if (room == null || room.serverUrl == serverUrl) return@collect
+                roomChanges.withLock {
+                    // the room may have been replaced while this waited
+                    if (settings.room.first() != room) return@withLock
+                    if (settings.serverUrl.first() == room.serverUrl) return@withLock
+                    settings.saveRoom(null)
+                    settings.updateOutbox { RoundOutbox() }
+                    updateSeats(SeatSync::unlinkAll)
+                    // Closing the old room is best effort: it may be unreachable now.
+                    scope.launch { runCatching { rooms.closeRoom(room) } }
+                }
+            }
     }
 
     suspend fun removePlayer(playerId: String) {
@@ -290,8 +312,8 @@ class OnlineSession(
     }
 
     /** Throws if the server can't be told, then the room stays. */
-    suspend fun closeRoom() {
-        val room = settings.room.first() ?: return
+    suspend fun closeRoom() = roomChanges.withLock {
+        val room = settings.room.first() ?: return@withLock
         closing.value = true
         try {
             // wait until the socket is really gone, only then ask the server

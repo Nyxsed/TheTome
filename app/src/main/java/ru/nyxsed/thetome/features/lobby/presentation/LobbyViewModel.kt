@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -38,6 +39,7 @@ class LobbyViewModel @Inject constructor(
     private data class Local(
         val isCreating: Boolean = true,
         val createError: Int? = null,
+        val createServerUrl: String = "",
         val error: Int? = null,
         val isClosing: Boolean = false,
     )
@@ -54,12 +56,14 @@ class LobbyViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val saved = settings.room.first()
-            // a room made on another server is of no use here
-            if (saved != null && saved.serverUrl == settings.serverUrl.first()) {
-                local.update { it.copy(isCreating = false) }
-            } else {
-                createRoom()
+            // a room made on another server is of no use here, so a new one is made when the address changes
+            settings.serverUrl.distinctUntilChanged().collect { serverUrl ->
+                val saved = settings.room.first()
+                if (saved != null && saved.serverUrl == serverUrl) {
+                    local.update { it.copy(isCreating = false, createError = null, createServerUrl = "") }
+                } else {
+                    createRoomOn(serverUrl)
+                }
             }
         }
         viewModelScope.launch {
@@ -75,7 +79,7 @@ class LobbyViewModel @Inject constructor(
     private fun lobbyState(online: SessionState, seats: List<Player>, local: Local): LobbyState {
         val room = online.room
         val phase = when {
-            local.createError != null -> LobbyPhase.CreateFailed(local.createError)
+            local.createError != null -> LobbyPhase.CreateFailed(local.createError, local.createServerUrl)
             local.isCreating || room == null -> LobbyPhase.Creating
             online.ended != null -> LobbyPhase.Ended(online.ended)
             else -> LobbyPhase.Open
@@ -98,13 +102,19 @@ class LobbyViewModel @Inject constructor(
     }
 
     fun createRoom() {
-        local.update { it.copy(isCreating = true, createError = null, error = null) }
-        viewModelScope.launch {
-            try {
-                session.createRoom(settings.serverUrl.first())
-                local.update { it.copy(isCreating = false) }
-            } catch (e: OnlineException) {
-                local.update { it.copy(isCreating = false, createError = errorText(e)) }
+        viewModelScope.launch { createRoomOn(settings.serverUrl.first()) }
+    }
+
+    private suspend fun createRoomOn(serverUrl: String) {
+        local.update { it.copy(isCreating = true, createError = null, createServerUrl = serverUrl, error = null) }
+        try {
+            session.createRoom(serverUrl)
+            if (settings.serverUrl.first() == serverUrl) {
+                local.update { it.copy(isCreating = false, createServerUrl = "") }
+            }
+        } catch (e: OnlineException) {
+            if (settings.serverUrl.first() == serverUrl) {
+                local.update { it.copy(isCreating = false, createError = errorText(e), createServerUrl = serverUrl) }
             }
         }
     }
